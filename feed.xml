@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>通勤學 Python：自動化無聊事</title>
+  <link>https://kobe6030542-hub.github.io/atbs-podcast/</link>
+  <atom:link href="https://kobe6030542-hub.github.io/atbs-podcast/feed.xml" rel="self" type="application/rss+xml"/>
+  <language>zh-tw</language>
+  <description>《Automate the Boring Stuff with Python》第 3 版的中文口語導讀，一章一集，適合通勤時收聽。節目稿為另行撰寫的導讀，不是原書朗讀；語音由微軟神經語音合成。依原書授權，本節目以 CC BY-NC-SA 4.0 釋出。</description>
+  <copyright>CC BY-NC-SA 4.0</copyright>
+  <itunes:author>曉臻、曉雨（AI 語音）</itunes:author>
+  <itunes:summary>《Automate the Boring Stuff with Python》第 3 版的中文口語導讀，一章一集，適合通勤時收聽。節目稿為另行撰寫的導讀，不是原書朗讀；語音由微軟神經語音合成。依原書授權，本節目以 CC BY-NC-SA 4.0 釋出。</itunes:summary>
+  <itunes:image href="https://kobe6030542-hub.github.io/atbs-podcast/cover.jpg"/>
+  <itunes:category text="Technology"/>
+  <itunes:category text="Education"/>
+  <itunes:explicit>false</itunes:explicit>
+  <itunes:type>episodic</itunes:type>
+  <item>
+    <title>第 13 集｜讓 Python 幫你上網：網頁擷取入門</title>
+    <description>網頁擷取的五個工具排成一條線：webbrowser 打開、requests 下載、Beautiful Soup 看懂、Selenium 與 Playwright 操控真的瀏覽器。也聊 HTTPS、API 金鑰、CSS 選擇器，以及寫爬蟲的禮貌。</description>
+    <enclosure url="https://kobe6030542-hub.github.io/atbs-podcast/episodes/ep13.mp3" length="6089382" type="audio/mpeg"/>
+    <guid isPermaLink="false">atbs-podcast-ep13</guid>
+    <pubDate>Thu, 03 Dec 2026 07:30:00 +0800</pubDate>
+    <itunes:duration>1013</itunes:duration>
+    <itunes:episode>13</itunes:episode>
+    <itunes:explicit>false</itunes:explicit>
+  </item>
+</channel>
+</rss>

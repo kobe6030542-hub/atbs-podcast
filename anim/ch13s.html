@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>第 13 章補充 網路購物自動化｜動畫圖解（試作）</title>
+<style>
+
+:root{--paper:#f7f5f0;--card:#fff;--ink:#22252a;--muted:#6b7078;--rule:#ddd8cf;--accent:#2f6fb3;--ok:#2e7d4f;--ok-bg:#e6f3ea;--bad:#b3412f;--bad-bg:#fbe9e5;--code-bg:#f1eee8;--hit:#ffe58a;--hit-ink:#5a4300;--term:#1e2227;--term-ink:#d7dde4;
+  --f-body:system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;--f-code:ui-monospace,"Cascadia Mono",Consolas,"Noto Sans Mono",monospace}
+@media (prefers-color-scheme:dark){:root{--paper:#16181b;--card:#1f2226;--ink:#e6e8eb;--muted:#9aa0a8;--rule:#353a40;--accent:#6aa6e8;--ok:#6cc58f;--ok-bg:#1d3326;--bad:#ee8a76;--bad-bg:#3a221d;--code-bg:#272b30;--hit:#6b5a17;--hit-ink:#ffeaa0;--term:#0f1113}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 var(--f-body)}
+main{max-width:980px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:1.35rem;margin:.4rem 0 .2rem}
+.lead{color:var(--muted);font-size:.92rem;margin:0 0 1.2rem}
+code,.mono{font-family:var(--f-code);font-size:.9em}
+p code,.cap code,.note code{background:var(--code-bg);padding:.05em .3em;border-radius:4px}
+.anim{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:14px;margin:0 0 28px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.anim>h2{font-size:1.1rem;margin:0 0 .15rem}
+.anim>.sub{color:var(--muted);font-size:.86rem;margin:0 0 .8rem}
+.cap{background:var(--ok-bg);border-radius:10px;padding:.6rem .8rem;margin:.7rem 0 .6rem;min-height:3.4em;font-size:.95rem}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ctl button{font:inherit;font-size:.92rem;min-height:40px;padding:0 .8rem;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+.ctl button:hover{border-color:var(--accent)}
+.ctl button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.ctl button:disabled{opacity:.4;cursor:default}
+.ctl .cnt{margin-left:auto;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.ctl select{font:inherit;font-size:.85rem;min-height:40px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink);padding:0 .4rem}
+.note{font-size:.8rem;color:var(--muted);margin:.7rem 0 0;border-top:1px dashed var(--rule);padding-top:.5rem}
+.panel{background:var(--code-bg);border-radius:10px;padding:.5rem .7rem}
+.lbl{font-size:.75rem;color:var(--muted);font-weight:600;letter-spacing:.03em;margin-bottom:.2rem}
+.term{background:var(--term);color:var(--term-ink);border-radius:10px;padding:.5rem .7rem;font:13px/1.55 var(--f-code);white-space:pre-wrap;word-break:break-all}
+.term .new{color:#ffd76a}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes flash{0%{background:var(--hit)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ① 選擇器 */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.6rem}
+.chips button{font:13px var(--f-code);padding:.35rem .6rem;min-height:34px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.selgrid{display:grid;gap:10px}
+@media (min-width:760px){.selgrid{grid-template-columns:1.25fr 1fr}}
+.query{font:15px var(--f-code);margin-bottom:.4rem}
+.query b{color:var(--accent)}
+.tree{font:13px/1.65 var(--f-code);background:var(--code-bg);border-radius:10px;padding:.5rem .4rem;overflow-x:auto}
+.el{border-radius:6px;transition:background .35s,box-shadow .35s;margin:1px 0}
+.el.hit{background:var(--hit);color:var(--hit-ink);box-shadow:0 0 0 2px var(--hit);animation:pop .45s}
+.el.ctx{box-shadow:inset 0 0 0 2px var(--accent);outline:2px dashed var(--accent);outline-offset:1px}
+.el.ctx.hit{outline:none}
+.row{padding:0 .3rem;white-space:pre-wrap;word-break:break-word}
+.tg{color:var(--accent)}.el.hit .tg{color:inherit;font-weight:700}
+.at{color:var(--muted)}.el.hit .at{color:inherit}
+.tx{color:var(--muted)}
+.res .term{min-height:6em}
+.legend{display:flex;gap:12px;font-size:.78rem;color:var(--muted);margin-top:.4rem;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+
+/* ② XKCD */
+.strip{display:flex;gap:4px;overflow-x:auto;padding:4px 2px 8px;scroll-behavior:smooth;align-items:stretch}
+.card{flex:none;width:112px;border:1px solid var(--rule);border-radius:10px;padding:.35rem .45rem;background:var(--card);font-size:.75rem;line-height:1.35;transition:border-color .3s,box-shadow .3s,opacity .3s;position:relative}
+.card .no{font:600 .82rem var(--f-code)}
+.card .tt{color:var(--muted);min-height:2.7em}
+.card .stt{margin-top:.2rem;font-weight:600;min-height:1.4em}
+.card.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.card.done .stt{color:var(--ok)}.card.skip .stt{color:var(--bad)}
+.card.later{opacity:.45}
+.arr{flex:none;align-self:center;font-size:.7rem;color:var(--muted);writing-mode:horizontal-tb}
+.arr.go{color:var(--accent);font-weight:700;animation:pop .5s}
+.xkgrid{display:grid;gap:10px;margin-top:.4rem}
+@media (min-width:760px){.xkgrid{grid-template-columns:1.35fr 1fr}}
+.code{font:12.5px/1.6 var(--f-code);background:var(--code-bg);border-radius:10px;padding:.4rem 0;max-height:300px;overflow:auto;scroll-behavior:smooth}
+.code div{padding:0 .6rem 0 0;white-space:pre;display:flex}
+.code div span.n{flex:none;width:2.4em;text-align:right;padding-right:.7em;color:var(--muted);user-select:none}
+.code div.on{background:var(--hit);color:var(--hit-ink)}
+.code div.on span.n{color:var(--hit-ink);font-weight:700}
+.vars{font:13px/1.6 var(--f-code);display:grid;grid-template-columns:auto 1fr;gap:0 .7em;word-break:break-all}
+.vars .k{color:var(--muted)}
+.vars .v.chg{animation:flash 1.2s}
+.files{font:13px/1.6 var(--f-code);min-height:2em}
+.files div.new{animation:flash 1.4s}
+.side{display:grid;gap:8px;align-content:start}
+
+/* ③ 下載 */
+.steps4{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.6rem;font-size:.8rem}
+.steps4 span{border:1px solid var(--rule);border-radius:999px;padding:.2rem .6rem;color:var(--muted);transition:all .3s}
+.steps4 span.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.steps4 span.past{color:var(--ok);border-color:var(--ok)}
+.net{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:'a l b';align-items:center;gap:8px;margin:.3rem 0 .6rem}.net .box:first-child{grid-area:a}.net .box:last-child{grid-area:b}.net .lane{grid-area:l}
+@media (max-width:620px){.net{grid-template-columns:1fr 1fr;grid-template-areas:'a b' 'l l'}.net .box:last-child{justify-self:end}}
+.box{border:1px solid var(--rule);border-radius:10px;padding:.4rem .6rem;text-align:center;font-size:.8rem;line-height:1.35;background:var(--card)}
+.box b{display:block;font-size:.9rem}
+.lane{position:relative;height:46px;border-bottom:2px dashed var(--rule)}
+.pkt{position:absolute;top:4px;left:0;transform:translateX(0);padding:.2rem .5rem;border-radius:8px;font:12px/1.4 var(--f-code);white-space:nowrap;background:var(--accent);color:#fff;transition:left .9s ease-in-out,transform .9s ease-in-out,opacity .3s}
+.pkt.r{left:100%;transform:translateX(-100%)}
+.pkt.ok{background:var(--ok)}
+.pkt.hide{opacity:0}
+.dlgrid{display:grid;gap:10px}
+@media (min-width:760px){.dlgrid{grid-template-columns:1fr 1fr}}
+.resp{transition:opacity .4s}.resp.hide{opacity:.25}
+.bar{position:relative;height:30px;border-radius:8px;background:var(--rule);overflow:hidden;display:flex}
+.seg{height:100%;display:flex;align-items:center;justify-content:center;font:11.5px var(--f-code);color:transparent;transition:background .4s,color .4s,box-shadow .4s}
+.bar.cut .seg{color:var(--ink)}
+.bar.cut .seg.a{background:#9cc3ec;box-shadow:inset -2px 0 var(--card)}
+.bar.cut .seg.b{background:#b7dcc4}
+@media (prefers-color-scheme:dark){.bar.cut .seg.a{background:#2c4f74}.bar.cut .seg.b{background:#2d5a3f}}
+.seg.go{animation:pop .5s;box-shadow:inset 0 0 0 3px var(--accent)!important}
+.seg.used{opacity:.35}
+.file{display:flex;gap:10px;align-items:center;transition:opacity .4s}
+.file.hide{opacity:.2}
+.file .ic{font-size:30px;line-height:1}
+.fill{height:10px;border-radius:5px;background:var(--rule);overflow:hidden;margin-top:4px}
+.fill i{display:block;height:100%;width:0;background:var(--ok);transition:width .8s ease-out}
+.ok-chip{display:inline-block;padding:0 .45rem;border-radius:6px;background:var(--ok-bg);color:var(--ok);font-weight:700}
+.repl div{white-space:pre-wrap;word-break:break-all}
+.repl div.on{background:rgba(255,215,106,.18);box-shadow:inset 3px 0 #ffd76a}
+.repl div.out{color:#9fe0b0}
+.repl div.hide{display:none}
+
+/* 共用：流程方塊、JSON 樹、瀏覽器外框 */
+:root{--c1:#f6d9a8;--c2:#c3dbf3;--c3:#c6e6cd;--c4:#e0d0f2;--err:#b3412f}
+@media (prefers-color-scheme:dark){:root{--c1:#6a4a1c;--c2:#25476a;--c3:#265534;--c4:#4c3a6b;--err:#ee8a76}}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:.2rem 0 .7rem}
+.flow .fx{border:1px solid var(--rule);border-radius:10px;padding:.25rem .55rem;font-size:.8rem;line-height:1.4;background:var(--card);color:var(--muted);transition:all .35s}
+.flow .fx.on{border-color:var(--accent);color:var(--ink);box-shadow:0 0 0 2px var(--accent);animation:pop .45s}
+.flow .fx.past{color:var(--ink);border-color:var(--ok)}
+.flow .ar{color:var(--muted);font-size:.85rem}
+.browser{border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:#fff;color:#222}
+.browser .bar0{display:flex;gap:6px;align-items:center;background:#eceae6;padding:.35rem .6rem;font:12px var(--f-code);color:#555}
+.browser .bar0 i{width:9px;height:9px;border-radius:50%;background:#d0ccc5;display:inline-block}
+.browser .bar0 .u{flex:1;background:#fff;border-radius:6px;padding:.1rem .5rem;margin-left:.3rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.browser .pg{padding:.6rem .8rem;font:15px/1.5 Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme:dark){.browser{border-color:#555}}
+.hl{position:relative;border-radius:6px;transition:box-shadow .3s,background .3s;padding:2px 4px;margin:3px 0}
+.hl.ctx{box-shadow:0 0 0 2px var(--accent) inset}
+.hl.hit{background:#ffe58a;box-shadow:0 0 0 2px #e0b400 inset;animation:pop .45s}
+.hl .ix{position:absolute;right:3px;top:2px;font:600 11px var(--f-code);background:var(--accent);color:#fff;border-radius:6px;padding:0 5px;opacity:0;transition:opacity .3s}
+.hl.num .ix{opacity:1}
+.hl .ix2{position:absolute;right:26px;top:2px;font:600 11px var(--f-code);background:#7a4fb3;color:#fff;border-radius:6px;padding:0 5px}
+.jt{font:13px/1.65 var(--f-code);background:var(--code-bg);border-radius:10px;padding:.5rem .4rem;overflow-x:auto;min-height:6em}
+.jt .el{padding:0 .2rem}
+.jt .r{white-space:pre-wrap;word-break:break-all;padding:0 .3rem}
+.jt .k{color:#a0522d}.jt .s{color:var(--ok)}.jt .nm{color:#7a4fb3}.jt .om{color:var(--muted)}
+@media (prefers-color-scheme:dark){.jt .k{color:#e8a070}.jt .nm{color:#c9a6f5}}
+.el.hit .k,.el.hit .s,.el.hit .nm{color:inherit}
+.expr{font:15px var(--f-code);background:var(--code-bg);border-radius:10px;padding:.45rem .7rem;margin-bottom:.5rem;word-break:break-all}
+.expr .sg{transition:background .3s}.expr .sg.on{background:var(--hit);color:var(--hit-ink);border-radius:4px;animation:pop .4s}
+.expr .val{color:var(--ok);font-weight:700}
+.strbox{font:13px/1.6 var(--f-code);background:var(--code-bg);border-radius:10px;padding:.5rem .7rem;word-break:break-all;color:var(--ok)}
+.strbox b{display:block;color:var(--muted);font:600 .75rem var(--f-body);margin-bottom:.2rem}
+
+/* ④ URL */
+.url{font:15px/2 var(--f-code);word-break:break-all;background:var(--code-bg);border-radius:10px;padding:.6rem .7rem}
+.url span{border-radius:4px;padding:1px 0;transition:background .35s,opacity .35s,color .35s}
+.url.dim span{opacity:.3}
+.url span.on{opacity:1}
+.url .p1{background:var(--c1)}.url .p2{background:var(--c2)}.url .p3{background:var(--c3)}.url .p4{background:var(--c4)}
+
+.url .amp.on2{outline:2px solid var(--err);outline-offset:1px}
+.url .sub{animation:flash 1.3s}
+.url .enc{background:var(--hit);color:var(--hit-ink);font-weight:700}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:.6rem 0 0}
+.parts div{border-radius:8px;padding:.3rem .5rem;font-size:.8rem;line-height:1.4;opacity:.45;transition:opacity .35s,box-shadow .35s}
+.parts div.on{opacity:1;box-shadow:0 0 0 2px var(--ink)}
+.parts b{display:block;font-size:.85rem}
+.vtab{font:13px/1.7 var(--f-code);margin-top:.6rem;display:none}
+.vtab.show{display:block}
+.vtab span{background:var(--hit);color:var(--hit-ink);border-radius:4px;padding:0 3px}
+
+/* ⑥ raise_for_status */
+.rf{display:grid;gap:6px;justify-items:center;text-align:center;font-size:.85rem}
+.rf .nd{border:1px solid var(--rule);border-radius:10px;padding:.35rem .7rem;background:var(--card);color:var(--muted);transition:all .35s;max-width:100%}
+.rf .nd code{font-size:.85em}
+.rf .nd.on{color:var(--ink);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);animation:pop .45s}
+.rf .nd.ok.on{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok);background:var(--ok-bg)}
+.rf .nd.bad.on{border-color:var(--err);box-shadow:0 0 0 2px var(--err);background:var(--bad-bg)}
+.rf .dn{color:var(--muted);line-height:1}
+.rf .br{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.rf .br>div:not(.nd){display:grid;gap:6px;justify-items:center;align-content:start}
+.rf .sc{font:700 1.1rem var(--f-code)}
+.codebox{font:12.5px/1.6 var(--f-code);background:var(--code-bg);border-radius:10px;padding:.5rem .7rem;white-space:pre-wrap;word-break:break-all;margin-bottom:.5rem}
+.term.err{color:#ff9e8a}
+
+.shop{border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:#fff;color:#132322;font:14px/1.4 system-ui,sans-serif}
+.shop .top{display:flex;align-items:center;padding:.45rem .7rem;border-bottom:1px solid #ddd;font-weight:700}
+.shop .top .logo{flex:1;font-family:Georgia,serif;font-size:1.05rem}
+.shop .cart{position:relative;font-size:1.25rem}
+.shop .bdg{position:absolute;right:-8px;top:-6px;background:#e2231a;color:#fff;border-radius:50%;width:18px;height:18px;font:700 11px/18px system-ui;text-align:center;display:none}
+.shop .bdg.show{display:block;animation:pop .45s}
+.shop .ttl{padding:.35rem .7rem;font-weight:600;color:#555}
+.shop .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;padding:0 .6rem .6rem;min-height:120px}
+.shop .it{border:1px solid #e3e3e3;border-radius:8px;padding:.4rem .5rem;display:flex;flex-direction:column;gap:.3rem;transition:box-shadow .3s,opacity .3s,background .3s}
+.shop .it .nm{color:#18583a;font-weight:600;font-size:.82rem;min-height:2.3em}
+.shop .it .row2{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.shop .it .pr{font-weight:700;font-size:.85rem}
+.shop .btn{border:1px solid #132322;border-radius:4px;background:#fff;color:#132322;font:600 .72rem system-ui;padding:.25rem .4rem;transition:box-shadow .3s,background .3s,color .3s}
+.shop .btn.rm{border-color:#e2231a;color:#e2231a}
+.shop .ctx{box-shadow:0 0 0 2px var(--accent)}
+.shop .hit{box-shadow:0 0 0 3px #e0b400;background:#fff3c4;animation:pop .45s}
+.shop .btn.hit{background:#ffe58a}
+.shop .bad{box-shadow:0 0 0 2px #e2231a;animation:shake .45s}
+.shop .dim{opacity:.35}
+.shop .grid.loading .it{visibility:hidden}
+.shop .sk{display:none;grid-column:1/-1;color:#888;font-size:.85rem;padding:.6rem 0}
+.shop .grid.loading .sk{display:block}
+@keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-3px)}40%,80%{transform:translateX(3px)}}
+.tl{margin:.4rem 0 .6rem}
+.tl .ax{position:relative;height:18px;border-radius:9px;background:var(--rule);overflow:hidden}
+.tl .run{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent)}
+.tl .run.pass{background:var(--ok)}.tl .run.fail{background:var(--err)}
+.tl .dots{position:absolute;inset:0}
+.tl .dots i{position:absolute;top:5px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#fff;opacity:0}
+.tl .lab{display:flex;justify-content:space-between;font:12px var(--f-code);color:var(--muted);margin-top:2px}
+.tl .res{font-weight:700}
+.dom{font:13px/1.7 var(--f-code);background:var(--code-bg);border-radius:10px;padding:.5rem .4rem}
+.dom .el{padding:0 .3rem}
+.dom .lock{color:var(--muted)}
+.dom .doc{border-left:3px solid var(--rule);margin-left:1.2em;padding-left:.4em;transition:opacity .3s}
+.dom .doc.shut{opacity:.35}
+.frm{border:2px dashed #999;border-radius:8px;padding:.5rem;margin-top:.4rem;background:#f5f7ff;transition:box-shadow .3s}
+.frm.hit{box-shadow:0 0 0 3px #e0b400;border-color:#e0b400}
+.frm .tag{font:11px var(--f-code);color:#666}
+.frm input{font:14px system-ui;padding:.3rem;width:100%;max-width:240px;border:1px solid #bbb;border-radius:4px;transition:box-shadow .3s}
+.frm input.hit{box-shadow:0 0 0 3px #e0b400;background:#fff3c4}
+.sweep{box-shadow:0 0 0 2px var(--accent) inset;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>第 13 章補充 網路購物自動化｜動畫圖解（試作）</h1>
+<p class="lead">每個動畫都可以按「下一步」一格一格看，也可以按「自動播放」。示範網站是補充篇用的練習商店 Sauce Demo，畫面是照它的版面重畫的示意圖；商品、按鈕 id、錯誤訊息和傳回值，都是用 Playwright 實際對 Sauce Demo 執行得到的。← <a href="ch13.html">回到第 13 章的動畫</a></p>
+
+<section class="anim" id="a-strict">
+  <h2>動畫 8　嚴格模式：一次只能點一個</h2>
+  <p class="sub">對應「一次只能點一個：定位器的嚴格模式」與「使用測試 ID」</p>
+  <div class="selgrid">
+    <div class="shop" id="shop1"></div>
+    <div><div class="lbl">互動式 shell</div><div class="term" style="max-height:330px;overflow:auto"></div></div>
+  </div>
+  <div class="cap"></div>
+  <div class="ctl"></div>
+  <p class="note">錯誤訊息只截取開頭幾行，完整的訊息會把 6 個按鈕都列出來。</p>
+</section>
+
+<section class="anim" id="a-wait">
+  <h2>動畫 9　等網頁準備好：<code>count()</code>、<code>expect()</code>、<code>wait_for()</code></h2>
+  <p class="sub">對應「等網頁準備好：expect() 與 wait_for()」：哪些方法會等、等多久、等不到會怎樣</p>
+  <div class="selgrid">
+    <div class="shop" id="shop2"></div>
+    <div>
+      <div class="lbl">等待時間軸</div>
+      <div class="tl"><div class="ax"><div class="run"></div><div class="dots"></div></div><div class="lab"><span>0</span><span class="res"></span><span class="mx"></span></div></div>
+      <div class="lbl">互動式 shell</div><div class="term" style="max-height:260px;overflow:auto"></div>
+    </div>
+  </div>
+  <div class="cap"></div>
+  <div class="ctl"></div>
+  <p class="note">「約 0.13 秒」是實測登入後 <code>to_have_count(6)</code> 等待的時間，每次執行都會稍有不同。時間軸上的白點表示 Playwright 反覆檢查，實際檢查的次數比畫出來的多。第 4 步等待的長度只是示意。</p>
+</section>
+
+<section class="anim" id="a-frame">
+  <h2>動畫 10　網頁中的網頁：iframe</h2>
+  <p class="sub">對應「網頁中的網頁：iframe」</p>
+  <div class="selgrid">
+    <div class="browser"><div class="bar0"><i></i><i></i><i></i><span class="u">示意：結帳頁</span></div>
+      <div class="pg" style="font-family:system-ui,sans-serif">
+        <div class="hl" data-o="h1" style="font-size:1.4em;font-weight:700">Checkout</div>
+        <div class="frm"><div class="tag">&lt;iframe id="card-frame"&gt;：金流公司提供的另一份網頁</div><input placeholder="Card number" tabindex="-1"></div>
+      </div></div>
+    <div>
+      <div class="lbl">HTML 結構</div>
+      <div class="dom">
+        <div>&lt;html&gt;</div>
+        <div class="el" data-d="body" style="padding-left:1.2em">&lt;body&gt;
+          <div class="el" data-d="h1" style="padding-left:1.2em">&lt;h1&gt;Checkout&lt;/h1&gt;</div>
+          <div class="el" data-d="ifr" style="padding-left:1.2em">&lt;iframe id="card-frame"&gt;
+            <div class="doc" data-d="doc"><span class="lock">#document（自己的 HTML）</span><span class="lk"> 🔒</span>
+              <div class="el" data-d="inp">&lt;input placeholder="Card number"&gt;</div></div>
+          &lt;/iframe&gt;</div>
+        &lt;/body&gt;</div>
+        <div>&lt;/html&gt;</div>
+      </div>
+      <div class="lbl" style="margin-top:.5rem">互動式 shell</div><div class="term"></div>
+    </div>
+  </div>
+  <div class="cap"></div>
+  <div class="ctl"></div>
+  <p class="note">這是依照補充篇的例子做的示意網頁（iframe 的 id 是 <code>card-frame</code>）。傳回值 <code>0</code> 和 <code>True</code> 是用 Playwright 對同樣結構的網頁實際執行得到的。</p>
+</section>
+</main>
+<script>
+
+const el=(t,c,x)=>{const e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e;};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fmt=n=>n.toLocaleString('en-US');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function restart(e,cls){e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls);}
+
+/* 共用播放器：render(i) 必須能從任何一步直接畫出來 */
+function Player(box,n,render,opt={}){
+  const c=box.querySelector('.ctl'); let i=0,timer=null;
+  const B=(t,f,cls)=>{const b=el('button',cls,t); b.type='button'; b.onclick=f; c.append(b); return b;};
+  const reset=B('⟲ 重來',()=>{stop();go(0);});
+  const prev=B('◀ 上一步',()=>{stop();go(i-1);});
+  const next=B('下一步 ▶',()=>{stop();go(i+1);},'pri');
+  const play=B('⏵ 自動播放',()=>timer?stop():start());
+  let jump=null; if(opt.jump) jump=B(opt.jump[0],()=>{stop();go(opt.jump[1](i));});
+  const sp=el('select'); [['慢',2600],['中',1600],['快',800]].forEach(([t,v])=>{const o=el('option',null,t); o.value=v; sp.append(o);}); sp.value=opt.speed||1600; sp.title='播放速度'; c.append(sp);
+  const cnt=el('span','cnt'); c.append(cnt);
+  function go(k){ i=Math.max(0,Math.min(n-1,k)); render(i); prev.disabled=i==0; next.disabled=i==n-1; if(jump) jump.disabled=opt.jump[1](i)==i; cnt.textContent=(i+1)+' / '+n; if(i==n-1) stop(); }
+  function tick(){ if(i>=n-1){stop();return;} go(i+1); timer=setTimeout(tick,+sp.value+(opt.extra?opt.extra(i):0)); }
+  function start(){ if(i>=n-1) go(0); play.textContent='⏸ 暫停'; timer=setTimeout(tick,reduce?+sp.value:300); }
+  function stop(){ clearTimeout(timer); timer=null; play.textContent='⏵ 自動播放'; }
+  go(0); return {go,get i(){return i;}};
+}
+
+
+
+const ITEMS=[['Sauce Labs Backpack','$29.99','sauce-labs-backpack'],['Sauce Labs Bike Light','$9.99','sauce-labs-bike-light'],['Sauce Labs Bolt T-Shirt','$15.99','sauce-labs-bolt-t-shirt'],['Sauce Labs Fleece Jacket','$49.99','sauce-labs-fleece-jacket'],['Sauce Labs Onesie','$7.99','sauce-labs-onesie'],['Test.allTheThings() T-Shirt (Red)','$15.99','test.allthethings()-t-shirt-(red)']];
+function Shop(root){
+  root.innerHTML='<div class="top"><span class="logo">Swag Labs</span><span class="cart">🛒<span class="bdg"></span></span></div><div class="ttl">Products</div><div class="grid"><div class="sk">（商品清單還在載入⋯⋯）</div></div>';
+  const grid=root.querySelector('.grid'), bdg=root.querySelector('.bdg');
+  const cards=ITEMS.map(([n,p])=>{const c=el('div','it'); c.innerHTML='<div class="nm">'+esc(n)+'</div><div class="row2"><span class="pr">'+p+'</span><span class="btn">Add to cart</span></div>'; grid.append(c); return c;});
+  const btns=cards.map(c=>c.querySelector('.btn'));
+  return {grid,cards,btns,
+    set(s){ // s: {ctxB,hitB,badB,ctxC,hitC,dimC,rm:[],badge,loading}
+      const has=(a,k)=>(a||[]).includes(k);
+      cards.forEach((c,k)=>{c.classList.remove('hit'); c.classList.toggle('ctx',has(s.ctxC,k)); c.classList.toggle('dim',has(s.dimC,k)); if(has(s.hitC,k)) restart(c,'hit');});
+      btns.forEach((b,k)=>{b.classList.remove('hit','bad'); b.classList.toggle('ctx',has(s.ctxB,k)); const r=has(s.rm,k); b.classList.toggle('rm',r); b.textContent=r?'Remove':'Add to cart';
+        if(has(s.hitB,k)) restart(b,'hit'); if(has(s.badB,k)) restart(b,'bad');});
+      grid.classList.toggle('loading',!!s.loading);
+      bdg.textContent=s.badge||''; if(s.badge){ if(!bdg.classList.contains('show')||s.newBadge) restart(bdg,'show'); } else bdg.classList.remove('show');
+    }};
+}
+const ALL6=[0,1,2,3,4,5];
+function termSet(term,lines,i){ term.innerHTML=lines.map(l=>typeof l==='string'?esc(l):'<span class="new">'+esc(l[0])+'</span>').join('\n'); term.scrollTop=term.scrollHeight; }
+
+/* ---------- ⑧ 嚴格模式 ---------- */
+(function(){
+  const box=document.getElementById('a-strict'), shop=Shop(box.querySelector('#shop1')), term=box.querySelector('.term'), cap=box.querySelector('.cap');
+  const LOC="page.get_by_role('button', name='Add to cart')";
+  const ERR=['Traceback (most recent call last):','  --snip--','playwright._impl._errors.Error: Locator.click: Error: strict mode violation:','get_by_role("button", name="Add to cart") resolved to 6 elements:','    1) <button id="add-to-cart-sauce-labs-backpack" …>Add to cart</button>','    2) <button id="add-to-cart-sauce-labs-bike-light" …>Add to cart</button>','  --snip--'];
+  const S=[
+    {sh:{ctxB:ALL6},t:['>>> '+LOC+'.count()',['6']],cap:'商品列表頁的每個商品都有一個「Add to cart」按鈕，所以這個定位器符合 <b>6 個</b>元素（藍框）。光是數數量沒有問題。'},
+    {sh:{badB:ALL6},t:['>>> '+LOC+'.click()'].concat(ERR.map(x=>[x])),err:1,cap:'但 <code>click()</code> 這類<b>動作</b>方法要求定位器恰好符合 1 個元素。現在有 6 個，Playwright 不知道你要點哪一個，乾脆不點，拋出 <b>strict mode violation</b>（違反嚴格模式）。在購物網站上，這是一項保護：點錯就可能買錯東西。'},
+    {sh:{hitB:[0],rm:[0],badge:'1',newBadge:1},t:['>>> '+LOC+'.first.click()'],cap:'<b>做法一</b>：用 <code>first</code>（或 <code>last</code>、<code>nth()</code>）指定位置。第一個是背包，按鈕變成 Remove，購物車出現 1。但商品順序一改，點到的就是別的東西了。'},
+    {sh:{ctxC:ALL6},t:[">>> page.locator('.inventory_item').count()",['6']],cap:'<b>做法二</b>（假設購物車還是空的）：先找出代表「一個商品」的區塊。<code>.inventory_item</code> 是每個商品卡片的 class，共 6 塊。'},
+    {sh:{hitC:[0],dimC:[1,2,3,4,5]},t:[">>> backpack = page.locator('.inventory_item').filter(has_text='Backpack')",'>>> backpack.count()',['1']],cap:"<code>filter(has_text='Backpack')</code> 只留下文字裡含有 Backpack 的那一塊，剩 <b>1 個</b>。"},
+    {sh:{ctxC:[0],dimC:[1,2,3,4,5],hitB:[0],rm:[0],badge:'1',newBadge:1},t:[">>> backpack.get_by_role('button', name='Add to cart').click()"],cap:'再到這一塊<b>裡面</b>找按鈕，就只會找到 1 個，可以放心點擊。「先縮小範圍，再找元素」是讓購物程式穩定的關鍵。'},
+    {sh:{hitB:[0]},t:["playwright.selectors.set_test_id_attribute('data-test')   # 啟動瀏覽器之前","...",">>> page.get_by_test_id('add-to-cart-sauce-labs-backpack').count()",['1']],cap:'<b>做法三</b>：Sauce Demo 的每個按鈕都有 <code>data-test="add-to-cart-sauce-labs-backpack"</code> 這種專給自動化測試用的屬性，網站改文字或配色也不會變。把測試 ID 屬性設成 <code>data-test</code> 之後，<code>get_by_test_id()</code> 一次就能精準找到 1 個。'}];
+  function render(i){ const s=S[i]; shop.set(s.sh); termSet(term,s.t,i); term.classList.toggle('err',!!s.err); cap.innerHTML=s.cap; }
+  Player(box,S.length,render,{speed:2600});
+})();
+
+/* ---------- ⑨ 等待 ---------- */
+(function(){
+  const box=document.getElementById('a-wait'), shop=Shop(box.querySelector('#shop2')), term=box.querySelector('.term'), cap=box.querySelector('.cap');
+  const run=box.querySelector('.run'), dots=box.querySelector('.dots'), res=box.querySelector('.res'), mx=box.querySelector('.mx');
+  const LOGIN=">>> page.wait_for_url('**/inventory.html')", BTN=">>> btn = page.get_by_role('button', name='Add to cart')", BADGE="page.locator('.shopping_cart_badge')";
+  const S=[
+    {sh:{loading:1},tl:null,t:[LOGIN],cap:'登入後，<code>wait_for_url()</code> 等到網址變成商品頁才傳回。但網址對了，不代表商品清單已經畫好了。'},
+    {sh:{loading:1},tl:{ms:0,ax:500,ok:1,txt:'立刻傳回'},t:[LOGIN,BTN,'>>> btn.count()',['0']],cap:'<code>count()</code> <b>不會等待</b>，它只回答「現在」有幾個。商品還沒出現，所以實測得到 <b>0</b>。拿這個數字做判斷就會出錯。'},
+    {sh:{loading:1},after:{},tl:{ms:134,ax:500,ok:1,txt:'約 0.13 秒後通過'},t:['>>> btn.count()','0','>>> expect(btn).to_have_count(6)'],cap:'<code>expect(btn).to_have_count(6)</code> 會<b>反覆檢查</b>，直到條件成立。商品一出現就通過，什麼也不印。條件 5 秒內都不成立才會拋出例外。'},
+    {sh:{},after:{hitB:[0],rm:[0],badge:'1',newBadge:1},tl:{ms:300,ax:5000,ok:1,txt:'數字變成 1 就通過'},t:[">>> page.locator('.inventory_item').filter(has_text='Backpack').get_by_role('button', name='Add to cart').click()",'>>> expect('+BADGE+").to_have_text('1')"],cap:"加入購物車後，網站要一點時間才把右上角的數字更新成 1。<code>to_have_text('1')</code> 會等到數字真的變成 1 才往下走，避免太早跑去結帳、看到空的購物車。"},
+    {sh:{rm:[0],badge:'1'},tl:{ms:2000,ax:2000,ok:0,txt:'2 秒到了，失敗'},t:['>>> expect('+BADGE+").to_have_text('2', timeout=2000)",'Traceback (most recent call last):','  --snip--',["AssertionError: Locator expected to have text '2'"],['Actual value: 1'],'  --snip--'],err:1,cap:"如果預期的是 <code>'2'</code>，但購物車裡只有 1 件，條件永遠不會成立。<code>timeout=2000</code> 表示最多等 2000 毫秒，時間一到就拋出 <code>AssertionError</code>，並告訴你實際的值是 1。"},
+    {sh:{rm:[0],badge:'1'},tl:{ms:3000,ax:3000,ok:0,txt:'3 秒到了，沒出現'},t:['try:',"    page.get_by_text('Free shipping').wait_for(timeout=3000)","    print('這筆訂單免運費。')",'except PlaywrightTimeoutError:',"    print('沒有出現免運訊息。')",'',['沒有出現免運訊息。']],cap:'不確定會不會出現的元素，用 <code>wait_for()</code> 搭配 <code>try</code>／<code>except</code>。Sauce Demo 上沒有「Free shipping」，3 秒後拋出 Playwright 的 <code>TimeoutError</code>，被 <code>except</code> 接住，印出「沒有出現免運訊息」，程式繼續執行。'}];
+  let tm=null;
+  function render(i){
+    const s=S[i]; clearTimeout(tm);
+    shop.set(s.sh); termSet(term,s.t,i); term.classList.toggle('err',false); cap.innerHTML=s.cap;
+    run.className='run'; run.style.transition='none'; run.style.width='0'; dots.innerHTML=''; res.textContent=''; mx.textContent='';
+    if(!s.tl){ return; }
+    const {ms,ax,ok,txt}=s.tl, dur=reduce?0:Math.max(ms,ms?900:0); mx.textContent=ax>=1000?(ax/1000)+' 秒':ax+' 毫秒';
+    const w=ms/ax*100, nd=ms?Math.max(2,Math.round(w/8)):0;
+    for(let k=1;k<=nd;k++){ const d=el('i'); d.style.left=(w*k/(nd+1))+'%'; d.style.transition='opacity .2s '+(dur*k/(nd+1)/1000)+'s'; dots.append(d); }
+    void run.offsetWidth; run.style.transition='width '+dur+'ms linear'; run.style.width=Math.max(w,1.5)+'%';
+    dots.querySelectorAll('i').forEach(d=>d.style.opacity=.9);
+    tm=setTimeout(()=>{ run.classList.add(ok?'pass':'fail'); res.textContent=txt; res.style.color=ok?'var(--ok)':'var(--err)';
+      if(s.after) shop.set(s.after); term.classList.toggle('err',!!s.err); },dur);
+    if(dur){ term.classList.toggle('err',false); }
+  }
+  Player(box,S.length,render,{speed:2600,extra:i=>{const t=S[i+1]&&S[i+1].tl; return t?Math.max(t.ms,900):0;}});
+})();
+
+/* ---------- ⑩ iframe ---------- */
+(function(){
+  const box=document.getElementById('a-frame'), term=box.querySelector('.term'), cap=box.querySelector('.cap');
+  const D={}; box.querySelectorAll('[data-d]').forEach(e=>D[e.dataset.d]=e);
+  const frm=box.querySelector('.frm'), inp=frm.querySelector('input'), h1=box.querySelector('[data-o="h1"]'), lk=box.querySelector('.lk');
+  const S=[
+    {t:[],cap:'結帳頁上明明看得到「Card number」欄位。'},
+    {sw:['body','h1'],shut:1,t:[">>> page.get_by_placeholder('Card number').count()",['0']],cap:'但 <code>page</code> 的定位器只搜尋<b>外層網頁</b>（藍框）。卡號欄位放在 <code>&lt;iframe&gt;</code> 裡，那是另一份獨立的 HTML，外層的定位器進不去，所以找到 <b>0</b> 個。'},
+    {hitF:1,t:[">>> page.get_by_placeholder('Card number').count()",'0',">>> frame = page.frame_locator('#card-frame')"],cap:'<code>page.frame_locator()</code> 接收 iframe 元素的 CSS 選擇器 <code>#card-frame</code>，指定要<b>進入</b>哪一個 iframe。'},
+    {hitF:1,hitI:1,t:[">>> card = page.frame_locator('#card-frame').get_by_placeholder('Card number')",'>>> card.is_visible()',['True']],cap:'它傳回的物件也有 <code>get_by_placeholder()</code>、<code>get_by_role()</code> 等定位器方法，只是搜尋範圍在 iframe 裡面。這次找到了，<code>is_visible()</code> 傳回 <code>True</code>。'},
+    {hitF:1,hitI:1,t:['>>> card.is_visible()','True'],cap:'信用卡欄位放在 iframe 裡是為了安全：卡號直接送到金流公司，連購物網站都看不到，金流公司也會偵測自動輸入卡號的程式。所以 <code>frame_locator()</code> 可以拿來處理影片播放器、地圖這類 iframe，<b>但卡號請自己輸入</b>。'}];
+  function render(i){
+    const s=S[i];
+    Object.values(D).forEach(e=>e.classList.remove('sweep','hit'));
+    (s.sw||[]).forEach(k=>D[k].classList.add('sweep')); h1.classList.toggle('ctx',!!s.sw);
+    D.doc.classList.toggle('shut',!s.hitF); lk.textContent=s.hitF?' 🔓':' 🔒';
+    frm.classList.remove('hit'); inp.classList.remove('hit');
+    if(s.hitF){ restart(frm,'hit'); D.ifr.classList.add('sweep'); }
+    if(s.hitI){ restart(inp,'hit'); restart(D.inp,'hit'); }
+    termSet(term,s.t,i); cap.innerHTML=s.cap;
+  }
+  Player(box,S.length,render,{speed:2600});
+})();
+
+</script>
+</body>
+</html>

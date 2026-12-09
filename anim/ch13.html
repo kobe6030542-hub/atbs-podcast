@@ -117,12 +117,76 @@ p code,.cap code,.note code{background:var(--code-bg);padding:.05em .3em;border-
 .repl div.on{background:rgba(255,215,106,.18);box-shadow:inset 3px 0 #ffd76a}
 .repl div.out{color:#9fe0b0}
 .repl div.hide{display:none}
+
+/* 共用：流程方塊、JSON 樹、瀏覽器外框 */
+:root{--c1:#f6d9a8;--c2:#c3dbf3;--c3:#c6e6cd;--c4:#e0d0f2;--err:#b3412f}
+@media (prefers-color-scheme:dark){:root{--c1:#6a4a1c;--c2:#25476a;--c3:#265534;--c4:#4c3a6b;--err:#ee8a76}}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:.2rem 0 .7rem}
+.flow .fx{border:1px solid var(--rule);border-radius:10px;padding:.25rem .55rem;font-size:.8rem;line-height:1.4;background:var(--card);color:var(--muted);transition:all .35s}
+.flow .fx.on{border-color:var(--accent);color:var(--ink);box-shadow:0 0 0 2px var(--accent);animation:pop .45s}
+.flow .fx.past{color:var(--ink);border-color:var(--ok)}
+.flow .ar{color:var(--muted);font-size:.85rem}
+.browser{border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:#fff;color:#222}
+.browser .bar0{display:flex;gap:6px;align-items:center;background:#eceae6;padding:.35rem .6rem;font:12px var(--f-code);color:#555}
+.browser .bar0 i{width:9px;height:9px;border-radius:50%;background:#d0ccc5;display:inline-block}
+.browser .bar0 .u{flex:1;background:#fff;border-radius:6px;padding:.1rem .5rem;margin-left:.3rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.browser .pg{padding:.6rem .8rem;font:15px/1.5 Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme:dark){.browser{border-color:#555}}
+.hl{position:relative;border-radius:6px;transition:box-shadow .3s,background .3s;padding:2px 4px;margin:3px 0}
+.hl.ctx{box-shadow:0 0 0 2px var(--accent) inset}
+.hl.hit{background:#ffe58a;box-shadow:0 0 0 2px #e0b400 inset;animation:pop .45s}
+.hl .ix{position:absolute;right:3px;top:2px;font:600 11px var(--f-code);background:var(--accent);color:#fff;border-radius:6px;padding:0 5px;opacity:0;transition:opacity .3s}
+.hl.num .ix{opacity:1}
+.hl .ix2{position:absolute;right:26px;top:2px;font:600 11px var(--f-code);background:#7a4fb3;color:#fff;border-radius:6px;padding:0 5px}
+.jt{font:13px/1.65 var(--f-code);background:var(--code-bg);border-radius:10px;padding:.5rem .4rem;overflow-x:auto;min-height:6em}
+.jt .el{padding:0 .2rem}
+.jt .r{white-space:pre-wrap;word-break:break-all;padding:0 .3rem}
+.jt .k{color:#a0522d}.jt .s{color:var(--ok)}.jt .nm{color:#7a4fb3}.jt .om{color:var(--muted)}
+@media (prefers-color-scheme:dark){.jt .k{color:#e8a070}.jt .nm{color:#c9a6f5}}
+.el.hit .k,.el.hit .s,.el.hit .nm{color:inherit}
+.expr{font:15px var(--f-code);background:var(--code-bg);border-radius:10px;padding:.45rem .7rem;margin-bottom:.5rem;word-break:break-all}
+.expr .sg{transition:background .3s}.expr .sg.on{background:var(--hit);color:var(--hit-ink);border-radius:4px;animation:pop .4s}
+.expr .val{color:var(--ok);font-weight:700}
+.strbox{font:13px/1.6 var(--f-code);background:var(--code-bg);border-radius:10px;padding:.5rem .7rem;word-break:break-all;color:var(--ok)}
+.strbox b{display:block;color:var(--muted);font:600 .75rem var(--f-body);margin-bottom:.2rem}
+
+/* ④ URL */
+.url{font:15px/2 var(--f-code);word-break:break-all;background:var(--code-bg);border-radius:10px;padding:.6rem .7rem}
+.url span{border-radius:4px;padding:1px 0;transition:background .35s,opacity .35s,color .35s}
+.url.dim span{opacity:.3}
+.url span.on{opacity:1}
+.url .p1{background:var(--c1)}.url .p2{background:var(--c2)}.url .p3{background:var(--c3)}.url .p4{background:var(--c4)}
+
+.url .amp.on2{outline:2px solid var(--err);outline-offset:1px}
+.url .sub{animation:flash 1.3s}
+.url .enc{background:var(--hit);color:var(--hit-ink);font-weight:700}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:.6rem 0 0}
+.parts div{border-radius:8px;padding:.3rem .5rem;font-size:.8rem;line-height:1.4;opacity:.45;transition:opacity .35s,box-shadow .35s}
+.parts div.on{opacity:1;box-shadow:0 0 0 2px var(--ink)}
+.parts b{display:block;font-size:.85rem}
+.vtab{font:13px/1.7 var(--f-code);margin-top:.6rem;display:none}
+.vtab.show{display:block}
+.vtab span{background:var(--hit);color:var(--hit-ink);border-radius:4px;padding:0 3px}
+
+/* ⑥ raise_for_status */
+.rf{display:grid;gap:6px;justify-items:center;text-align:center;font-size:.85rem}
+.rf .nd{border:1px solid var(--rule);border-radius:10px;padding:.35rem .7rem;background:var(--card);color:var(--muted);transition:all .35s;max-width:100%}
+.rf .nd code{font-size:.85em}
+.rf .nd.on{color:var(--ink);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);animation:pop .45s}
+.rf .nd.ok.on{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok);background:var(--ok-bg)}
+.rf .nd.bad.on{border-color:var(--err);box-shadow:0 0 0 2px var(--err);background:var(--bad-bg)}
+.rf .dn{color:var(--muted);line-height:1}
+.rf .br{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.rf .br>div:not(.nd){display:grid;gap:6px;justify-items:center;align-content:start}
+.rf .sc{font:700 1.1rem var(--f-code)}
+.codebox{font:12.5px/1.6 var(--f-code);background:var(--code-bg);border-radius:10px;padding:.5rem .7rem;white-space:pre-wrap;word-break:break-all;margin-bottom:.5rem}
+.term.err{color:#ff9e8a}
 </style>
 </head>
 <body>
 <main>
 <h1>第 13 章 網頁擷取｜動畫圖解（試作）</h1>
-<p class="lead">每個動畫都可以按「下一步」一格一格看，也可以按「自動播放」。動畫裡的比對結果、網址和檔名，都是實際用 Beautiful Soup 和 requests 跑過得到的。</p>
+<p class="lead">每個動畫都可以按「下一步」一格一格看，也可以按「自動播放」。動畫裡的比對結果、網址和檔名，都是實際用 Beautiful Soup、requests 和 Playwright 跑過得到的。→ <a href="ch13s.html">第 13 章補充（網路購物自動化）的動畫</a></p>
 
 <!-- ① 選擇器 -->
 <section class="anim" id="a-sel">
@@ -187,9 +251,93 @@ p code,.cap code,.note code{background:var(--code-bg);padding:.05em .3em;border-
   <div class="ctl"></div>
   <p class="note">178,978 和 100,000＋78,978 是書上的數字。網站上的 rj.txt 後來改過，現在實際下載只有 174,126 bytes，分成 100,000＋74,126 兩塊，但過程完全一樣。</p>
 </section>
+
+<!-- ④ URL 拆解 -->
+<section class="anim" id="a-url">
+  <h2>動畫 4　拆解 API 的網址</h2>
+  <p class="sub">對應「存取天氣 API」一節：端點 URL 的四個部分</p>
+  <div class="lbl">傳給 requests.get() 的 f 字串</div>
+  <div class="url" id="url1"></div>
+  <div class="vtab" id="vtab"></div>
+  <div class="parts">
+    <div class="p1" style="background:var(--c1)"><b>① 配置（scheme）</b>協定名稱＋<code>://</code></div>
+    <div style="background:var(--c2)"><b>② 網域名稱</b>處理請求的伺服器</div>
+    <div style="background:var(--c3)"><b>③ 路徑</b>要用哪一個 API</div>
+    <div style="background:var(--c4)"><b>④ 查詢字串</b><code>?</code> 開頭，參數之間用 <code>&amp;</code> 分隔</div>
+  </div>
+  <div id="url2wrap" style="display:none;margin-top:.7rem"><div class="lbl">第二個端點：用緯度、經度查目前天氣</div><div class="url" id="url2"></div></div>
+  <div class="cap"></div>
+  <div class="ctl"></div>
+  <p class="note">API 金鑰是書上的假金鑰。<code>%20</code> 那一步是用 requests 實際準備請求時得到的網址。</p>
+</section>
+
+<!-- ⑤ 天氣 API -->
+<section class="anim" id="a-wx">
+  <h2>動畫 5　天氣 API：兩次請求＋一路取值到溫度</h2>
+  <p class="sub">對應「請求緯度與經度」「取得目前天氣」：<code>json.loads()</code> 之後用 <code>[索引]</code> 和 <code>['鍵']</code> 一層層往下拿</p>
+  <div class="flow">
+    <span class="fx">'San Francisco', 'CA', 'US'</span><span class="ar">→</span>
+    <span class="fx">geo/1.0/direct</span><span class="ar">→</span>
+    <span class="fx">lat、lon</span><span class="ar">→</span>
+    <span class="fx">data/2.5/weather</span><span class="ar">→</span>
+    <span class="fx">285.44 K</span><span class="ar">→</span>
+    <span class="fx">12.3 °C</span>
+  </div>
+  <div class="expr"></div>
+  <div class="jt"></div>
+  <div class="cap"></div>
+  <div class="ctl"></div>
+  <p class="note">JSON 的內容取自書中的輸出。標成 <code>…</code> 的部分是書上省略（--snip--）的，這裡也不另外補。</p>
+</section>
+
+<!-- ⑥ raise_for_status -->
+<section class="anim" id="a-err">
+  <h2>動畫 6　<code>raise_for_status()</code> 的兩條路</h2>
+  <p class="sub">對應「檢查錯誤」一節：下載成功什麼都不做，失敗就拋出例外</p>
+  <div class="codebox"></div>
+  <div class="rf">
+    <div class="nd" data-n="get"><code>requests.get(url)</code></div><div class="dn">↓</div>
+    <div class="nd" data-n="sc">status_code　<span class="sc">?</span></div><div class="dn">↓</div>
+    <div class="nd" data-n="rfs"><code>raise_for_status()</code></div>
+    <div class="br">
+      <div><div class="dn">↙ 200</div><div class="nd ok" data-n="ok">什麼都不做<br>程式繼續往下</div></div>
+      <div><div class="dn">↘ 404 等錯誤</div><div class="nd bad" data-n="exc">拋出 <code>HTTPError</code></div>
+        <div class="br" style="grid-template-columns:1fr"><div class="nd bad" data-n="crash">沒有 <code>try</code><br>程式當掉停止</div><div class="nd ok" data-n="caught">有 <code>try/except</code><br>印出錯誤，程式繼續</div></div></div>
+    </div>
+  </div>
+  <div class="lbl" style="margin-top:.6rem">輸出</div>
+  <div class="term" style="min-height:3.2em"></div>
+  <div class="cap"></div>
+  <div class="ctl"></div>
+  <p class="note">錯誤訊息是今天實際執行的結果。書上的訊息網址結尾多了 <code>.html</code>，這是伺服器改版造成的，意思完全相同。另外，天氣 API 的金鑰錯誤時會得到 <code>401 Client Error: Unauthorized</code>，同樣會在 <code>raise_for_status()</code> 這一步被擋下來。</p>
+</section>
+
+<!-- ⑦ Playwright Locator -->
+<section class="anim" id="a-loc">
+  <h2>動畫 7　Playwright 的 <code>Locator</code>：<code>nth()</code>、<code>first</code>、<code>last</code>、<code>all()</code></h2>
+  <p class="sub">對應「在網頁上尋找元素」（Playwright）一節與表 13-6，網頁同樣是 example3.html</p>
+  <div class="selgrid">
+    <div class="browser"><div class="bar0"><i></i><i></i><i></i><span class="u">autbor.com/example3.html</span></div>
+      <div class="pg">
+        <div style="font-size:1.7em;font-weight:700;margin:.1em 0 .2em">Example Website</div>
+        <div class="hl" data-p="0">This &lt;p&gt; tag puts <b>content</b> into a <i>single</i> paragraph.<span class="ix">0</span></div>
+        <div class="hl" data-p="1"><a style="color:#1a0dab">This text is a link</a> to books by Al Sweigart.<span class="ix">1</span></div>
+        <div class="hl" data-p="2"><span style="display:inline-block;width:70px;height:46px;background:#ddd;border-radius:4px;text-align:center;line-height:46px">🐈</span><span class="ix">2</span></div>
+        <div class="hl" data-p="3" style="color:gray;font-size:1.45em">Learn to program in Python!<span class="ix">3</span></div>
+        <div class="hl" data-p="4">Username: <input placeholder="admin" style="width:7em" tabindex="-1"><span class="ix">4</span></div>
+        <div class="hl" data-p="5">Password: <input type="password" placeholder="swordfish" style="width:7em" tabindex="-1"><span class="ix">5</span></div>
+        <div class="hl" data-p="6">Agree to disagree: <input type="checkbox" tabindex="-1"><input type="submit" value="Fake Button" tabindex="-1"><span class="ix">6</span></div>
+      </div></div>
+    <div><div class="lbl">互動式 shell</div><div class="term" style="max-height:360px;overflow:auto"></div></div>
+  </div>
+  <div class="cap"></div>
+  <div class="ctl"></div>
+  <p class="note">右邊的傳回值都是用 Playwright 對 example3.html 實際執行得到的。注意 <code>inner_html()</code> 實際傳回 <code>This &amp;lt;p&amp;gt; tag…</code>：原始碼中的 <code>&lt;p&gt;</code> 本來就寫成跳脫字元，書上的輸出把它印成了 <code>&lt;p&gt;</code>。</p>
+</section>
 </main>
 <script>
 const SELS=[{"sel": "p", "pat": "soup.select('div')", "note": "只寫標籤名稱，就找出<b>所有</b>這種標籤。這個網頁的 7 個 <code>&lt;p&gt;</code> 全被選中（表單裡的也算）。", "m": [6, 9, 12, 14, 16, 19, 22], "ctx": [], "str": ["<p>This &lt;p&gt; tag puts <b>content</b> into a <i>single</i> paragraph.</p>", "<p><a href=\"https://inventwithpython.com\">This text is a link</a> to books by <span id=\"author\">Al Sweigart</span>.</p>", "<p><img alt=\"Close up of my cat Zophie.\" src=\"wow_such_zophie_thumb.webp\"/></p>", "<p class=\"slogan\">Learn to program in Python!</p>", "<p><label>Username: <input id=\"login_user\" placeholder=\"admin\"/></label></p>", "<p><label>Password: <input id=\"login_pass\" placeholder=\"swordfish\" type=\"password\"/></label></p>", "<p><label>Agree to disagree: <input type=\"checkbox\"/></label><input type=\"submit\" value=\"Fake Button\"/></p>"]}, {"sel": "#author", "pat": "soup.select('#author')", "note": "<code>#</code> 後面接 <code>id</code> 值。id 在網頁中應該是唯一的，所以通常只有 1 個結果。", "m": [11], "ctx": [], "str": ["<span id=\"author\">Al Sweigart</span>"]}, {"sel": ".slogan", "pat": "soup.select('.notice')", "note": "<code>.</code> 後面接 CSS <code>class</code> 名稱，找出所有掛著這個 class 的元素。", "m": [14], "ctx": [], "str": ["<p class=\"slogan\">Learn to program in Python!</p>"]}, {"sel": "p input", "pat": "soup.select('div span')", "note": "中間<b>空一格</b>＝「在裡面就好，隔幾層都算」。虛線框是外層的 <code>&lt;p&gt;</code>；前三個 <code>&lt;input&gt;</code> 隔著 <code>&lt;label&gt;</code> 也算數，共 4 個。", "m": [18, 21, 24, 25], "ctx": [16, 19, 22], "str": ["<input id=\"login_user\" placeholder=\"admin\"/>", "<input id=\"login_pass\" placeholder=\"swordfish\" type=\"password\"/>", "<input type=\"checkbox\"/>", "<input type=\"submit\" value=\"Fake Button\"/>"]}, {"sel": "p > input", "pat": "soup.select('div > span')", "note": "<code>&gt;</code>＝「直接的子元素，中間不能隔別的元素」。前三個 <code>&lt;input&gt;</code> 的直屬上層是 <code>&lt;label&gt;</code>，所以只剩 Fake Button 這 1 個。", "m": [25], "ctx": [22], "str": ["<input type=\"submit\" value=\"Fake Button\"/>"]}, {"sel": "label > input", "pat": "soup.select('div > span')", "note": "把外層換成 <code>&lt;label&gt;</code>，剛好反過來：被 label 直接包住的 3 個 <code>&lt;input&gt;</code> 被選中，Fake Button 不在 label 裡。", "m": [18, 21, 24], "ctx": [17, 20, 23], "str": ["<input id=\"login_user\" placeholder=\"admin\"/>", "<input id=\"login_pass\" placeholder=\"swordfish\" type=\"password\"/>", "<input type=\"checkbox\"/>"]}, {"sel": "input[placeholder]", "pat": "soup.select('input[name]')", "note": "<code>[屬性名]</code>＝「有這個屬性就好，值不限」。有 <code>placeholder</code> 的是帳號、密碼這 2 格。", "m": [18, 21], "ctx": [], "str": ["<input id=\"login_user\" placeholder=\"admin\"/>", "<input id=\"login_pass\" placeholder=\"swordfish\" type=\"password\"/>"]}, {"sel": "input[type=\"password\"]", "pat": "soup.select('input[type=\"button\"]')", "note": "<code>[屬性名=\"值\"]</code>＝屬性的值也要相符，只剩密碼欄 1 個。", "m": [21], "ctx": [], "str": ["<input id=\"login_pass\" placeholder=\"swordfish\" type=\"password\"/>"]}, {"sel": "p #author", "pat": "soup.select('p #author')", "note": "模式可以組合：在 <code>&lt;p&gt;</code> 裡面、而且 <code>id</code> 是 author 的元素。書中正文提到的就是這個例子。", "m": [11], "ctx": [9], "str": ["<span id=\"author\">Al Sweigart</span>"]}], TREE={"i": 0, "tag": "html", "a": "", "kids": [{"i": 1, "tag": "head", "a": "", "fold": true}, {"i": 4, "tag": "body", "a": "", "kids": [{"i": 5, "tag": "h1", "a": "", "text": "Example Website"}, {"i": 6, "tag": "p", "a": "", "kids": [{"text": "This <p> tag puts "}, {"i": 7, "tag": "b", "a": "", "text": "content"}, {"text": " into a "}, {"i": 8, "tag": "i", "a": "", "text": "single"}, {"text": " paragraph."}]}, {"i": 9, "tag": "p", "a": "", "kids": [{"i": 10, "tag": "a", "a": " href=\"https://inventwithpython.com\"", "text": "This text is a link"}, {"text": " to books by "}, {"i": 11, "tag": "span", "a": " id=\"author\"", "text": "Al Sweigart"}, {"text": "."}]}, {"i": 12, "tag": "p", "a": "", "kids": [{"i": 13, "tag": "img", "a": " src=\"wow_such_zophie_thumb.webp\" alt=\"Close up of my cat Zophie.\"", "void": true}]}, {"i": 14, "tag": "p", "a": " class=\"slogan\"", "text": "Learn to program in Python!"}, {"i": 15, "tag": "form", "a": "", "kids": [{"i": 16, "tag": "p", "a": "", "kids": [{"i": 17, "tag": "label", "a": "", "kids": [{"text": "Username: "}, {"i": 18, "tag": "input", "a": " id=\"login_user\" placeholder=\"admin\"", "void": true}]}]}, {"i": 19, "tag": "p", "a": "", "kids": [{"i": 20, "tag": "label", "a": "", "kids": [{"text": "Password: "}, {"i": 21, "tag": "input", "a": " id=\"login_pass\" type=\"password\" placeholder=\"swordfish\"", "void": true}]}]}, {"i": 22, "tag": "p", "a": "", "kids": [{"i": 23, "tag": "label", "a": "", "kids": [{"text": "Agree to disagree: "}, {"i": 24, "tag": "input", "a": " type=\"checkbox\"", "void": true}]}, {"i": 25, "tag": "input", "a": " type=\"submit\" value=\"Fake Button\"", "void": true}]}]}]}]}, XK={"code": "# downloadXkcdComics.py - Downloads XKCD comics\n\nimport requests, os, bs4, time\n\nurl = 'https://xkcd.com'  # Starting URL\nos.makedirs('xkcd', exist_ok=True)  # Store comics in ./xkcd\nnum_downloads = 0\nMAX_DOWNLOADS = 10\nwhile not url.endswith('#') and num_downloads < MAX_DOWNLOADS:\n    # Download the page.\n    print(f'Downloading page {url}...')\n    res = requests.get(url)\n    res.raise_for_status()\n\n    soup = bs4.BeautifulSoup(res.text, 'html.parser')\n\n    # Find the URL of the comic image.\n    comic_elem = soup.select('#comic img')\n    if comic_elem == []:\n        print('Could not find comic image.')\n    else:\n        comic_URL = 'https:' + comic_elem[0].get('src')\n        # Download the image.\n        print(f'Downloading image {comic_URL}...')\n        res = requests.get(comic_URL)\n        res.raise_for_status()\n\n        # Save the image to ./xkcd.\n        image_file = open(os.path.join('xkcd', os.path.basename(comic_URL)), 'wb')\n        for chunk in res.iter_content(100000):\n            image_file.write(chunk)\n        image_file.close()\n\n    # Get the Prev button's URL.\n    prev_link = soup.select('a[rel=\"prev\"]')[0]\n    url = 'https://xkcd.com' + prev_link.get('href')\n    num_downloads += 1\n    time.sleep(1)  # Pause so we don't hammer the web server.\n\nprint('Done.')", "L": {"while": [9], "page": [11, 12, 13, 15], "find": [18, 19, 21, 22], "nofind": [18, 19, 20], "img": [24, 25, 26], "save": [29, 30, 31, 32], "prev": [35, 36], "inc": [37, 38], "done": [40]}, "loop": [{"url": "https://xkcd.com", "src": "//imgs.xkcd.com/comics/phone_alarm.png", "prev": "/1358/", "n": 1359, "title": "Phone Alarm"}, {"url": "https://xkcd.com/1358/", "src": "//imgs.xkcd.com/comics/nro.png", "prev": "/1357/", "n": 1358, "title": "NRO"}, {"url": "https://xkcd.com/1357/", "src": "//imgs.xkcd.com/comics/free_speech.png", "prev": "/1356/", "n": 1357, "title": "Free Speech"}, {"url": "https://xkcd.com/1356/", "src": "//imgs.xkcd.com/comics/orbital_mechanics.png", "prev": "/1355/", "n": 1356, "title": "Orbital Mechanics"}, {"url": "https://xkcd.com/1355/", "src": "//imgs.xkcd.com/comics/airplane_message.png", "prev": "/1354/", "n": 1355, "title": "Airplane Message"}, {"url": "https://xkcd.com/1354/", "src": "//imgs.xkcd.com/comics/heartbleed_explanation.png", "prev": "/1353/", "n": 1354, "title": "Heartbleed Explanation"}, {"url": "https://xkcd.com/1353/", "src": "//imgs.xkcd.com/comics/heartbleed.png", "prev": "/1352/", "n": 1353, "title": "Heartbleed"}, {"url": "https://xkcd.com/1352/", "src": "//imgs.xkcd.com/comics/cosmologist_on_a_tire_swing.png", "prev": "/1351/", "n": 1352, "title": "Cosmologist on a Tire Swing"}, {"url": "https://xkcd.com/1351/", "src": "//imgs.xkcd.com/comics/metamaterials.png", "prev": "/1350/", "n": 1351, "title": "Metamaterials"}, {"url": "https://xkcd.com/1350/", "src": null, "prev": "/1349/", "n": 1350, "title": "Lorenz"}]};
+/*COMMON*/
 const el=(t,c,x)=>{const e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e;};
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const fmt=n=>n.toLocaleString('en-US');
@@ -208,12 +356,13 @@ function Player(box,n,render,opt={}){
   const sp=el('select'); [['慢',2600],['中',1600],['快',800]].forEach(([t,v])=>{const o=el('option',null,t); o.value=v; sp.append(o);}); sp.value=opt.speed||1600; sp.title='播放速度'; c.append(sp);
   const cnt=el('span','cnt'); c.append(cnt);
   function go(k){ i=Math.max(0,Math.min(n-1,k)); render(i); prev.disabled=i==0; next.disabled=i==n-1; if(jump) jump.disabled=opt.jump[1](i)==i; cnt.textContent=(i+1)+' / '+n; if(i==n-1) stop(); }
-  function tick(){ if(i>=n-1){stop();return;} go(i+1); timer=setTimeout(tick,+sp.value); }
+  function tick(){ if(i>=n-1){stop();return;} go(i+1); timer=setTimeout(tick,+sp.value+(opt.extra?opt.extra(i):0)); }
   function start(){ if(i>=n-1) go(0); play.textContent='⏸ 暫停'; timer=setTimeout(tick,reduce?+sp.value:300); }
   function stop(){ clearTimeout(timer); timer=null; play.textContent='⏵ 自動播放'; }
   go(0); return {go,get i(){return i;}};
 }
 
+/*END COMMON*/
 /* ---------- ① 選擇器 ---------- */
 (function(){
   const box=document.getElementById('a-sel'), tree=box.querySelector('.tree'), chips=box.querySelector('.chips');
@@ -343,6 +492,149 @@ function Player(box,n,render,opt={}){
     cap.innerHTML=s.cap;
   }
   Player(box,S.length,render);
+})();
+
+/* ---------- ④ URL ---------- */
+(function(){
+  const box=document.getElementById('a-url'), u1=box.querySelector('#url1'), u2=box.querySelector('#url2'), w2=box.querySelector('#url2wrap');
+  const vt=box.querySelector('#vtab'), parts=[...box.querySelectorAll('.parts div')], cap=box.querySelector('.cap');
+  const KEY='30ee784a80d81480dab1749d33980112';
+  // [文字, 第幾段, 代入後的值, URL 編碼後的值]
+  const T=[['https://',1],['api.openweathermap.org',2],['/geo/1.0/direct',3],['?q=',4],['{city_name}',4,'San Francisco','San%20Francisco'],[',',4],['{state_code}',4,'CA'],[',',4],['{country_code}',4,'US'],['&',4,null,null,1],['appid=',4],['{API_key}',4,KEY]];
+  const sp=T.map(t=>{const s=el('span','p'+t[1]+(t[4]?' amp':''),t[0]); u1.append(s); return s;});
+  [['https://',1],['api.openweathermap.org',2],['/data/2.5/weather',3],['?lat=37.7790262&lon=-122.419906&appid='+KEY,4]].forEach(([t,c])=>u2.append(el('span','p'+c,t)));
+  vt.innerHTML="city_name = <span>'San Francisco'</span>　state_code = <span>'CA'</span><br>country_code = <span>'US'</span>　API_key = <span>'"+KEY+"'</span>";
+  const S=[
+    {f:0,cap:'這是書中傳給 <code>requests.get()</code> 的網址（f 字串）。看起來很長，其實分成四段。'},
+    {f:1,cap:'① <b>配置</b>：<code>https</code> 是協定名稱，後面接冒號和兩條斜線。線上 API 幾乎都用 HTTPS。'},
+    {f:2,cap:'② <b>網域名稱</b>：<code>api.openweathermap.org</code> 是負責處理 API 請求的網頁伺服器。'},
+    {f:3,cap:'③ <b>路徑</b>：<code>/geo/1.0/direct</code> 指定要用哪一個 API（這裡是「用城市名查座標」）。中間的 <code>1.0</code> 是 API 的版本號碼，服務改版時網址也會跟著變。'},
+    {f:4,amp:1,cap:'④ <b>查詢字串</b>：從 <code>?</code> 開始。每組都是「參數名稱<code>=</code>值」，多組之間用 <code>&amp;</code> 分隔（紅框）。可以把它想成函式呼叫的參數：<code>q</code> 是要查的地點，<code>appid</code> 是你的 API 金鑰。'},
+    {f:0,sub:1,cap:'f 字串把大括號換成變數的值。這樣就得到真正要請求的網址：<code>q=San Francisco,CA,US</code>。'},
+    {f:0,sub:1,enc:1,cap:'網址裡不能有空格。requests 送出請求前，會自動把空格編碼成 <code>%20</code>（URL 編碼），所以你不必自己處理。'},
+    {f:0,sub:1,enc:1,two:1,cap:'查目前天氣的端點結構完全一樣：網域相同，路徑換成 <code>/data/2.5/weather</code>（版本 2.5），查詢字串改成 <code>lat</code>、<code>lon</code>、<code>appid</code> 三個參數。'}];
+  let last=-1;
+  function render(i){
+    const s=S[i];
+    u1.classList.toggle('dim',!!s.f);
+    sp.forEach((e,k)=>{const t=T[k]; e.classList.toggle('on',!s.f||t[1]==s.f); e.classList.toggle('on2',!!(s.amp&&t[4]));
+      const txt=s.sub&&t[2]?(s.enc&&t[3]?t[3]:t[2]):t[0]; if(e.textContent!=txt){e.textContent=txt; if(i!=last) restart(e,'sub');}
+      e.classList.toggle('enc',!!(s.enc&&t[3]));});
+    parts.forEach((d,k)=>d.classList.toggle('on',!s.f||s.f==k+1));
+    vt.classList.toggle('show',!!s.sub); w2.style.display=s.two?'':'none';
+    cap.innerHTML=s.cap; last=i;
+  }
+  Player(box,S.length,render,{speed:2600});
+})();
+
+/* JSON 樹：{d:[[鍵,值,id],…],id} 是字典，{l:[值,…],id} 是串列，字串是已經寫好的 repr，'…' 是省略 */
+function jtree(v,id){
+  const w=el('div','el'); if(id) w.dataset.id=id;
+  const rows=[];
+  function lit(x){ return x==='…'?'<span class="om">…</span>':/^'/.test(x)?'<span class="s">'+esc(x)+'</span>':x.startsWith('{…')?'<span class="om">'+x+'</span>':'<span class="nm">'+esc(x)+'</span>'; }
+  function walk(v,d,key,id,last,parent){
+    const pad='  '.repeat(d), kk=key!=null?'<span class="k">'+esc(key)+'</span>: ':'', cm=last?'':',';
+    if(key==='…'){ const r=el('div','r'); r.innerHTML=pad+'<span class="om">…</span>'+cm; parent.append(r); return; }
+    if(typeof v==='string'){ const r=el('div','el r'); if(id) r.dataset.id=id; r.innerHTML=pad+kk+lit(v)+cm; parent.append(r); return; }
+    const wrap=el('div','el'); if(v.id) wrap.dataset.id=v.id; parent.append(wrap);
+    const [o,c,items]=v.d?['{','}',v.d]:['[',']',v.l.map(x=>[null,x])];
+    const r=el('div','r'); r.innerHTML=pad+kk+o; wrap.append(r);
+    items.forEach((it,k)=>{ const val=it[1]; if(typeof val==='string'||!it[2]) walk(val,d+1,it[0],it[2],k==items.length-1,wrap); else { val.id=val.id||it[2]; walk(val,d+1,it[0],null,k==items.length-1,wrap);} });
+    const r2=el('div','r'); r2.innerHTML=pad+c+cm; wrap.append(r2);
+  }
+  walk(v,0,null,null,true,w); return w;
+}
+
+/* ---------- ⑤ 天氣 ---------- */
+(function(){
+  const box=document.getElementById('a-wx'), fx=[...box.querySelectorAll('.fx')], ex=box.querySelector('.expr'), jt=box.querySelector('.jt'), cap=box.querySelector('.cap');
+  const GEO={l:[{id:'g0',d:[["'name'","'San Francisco'"],["'local_names'",'{…}'],["'lat'",'37.7790262','glat'],["'lon'",'-122.419906','glon'],["'country'","'US'"],["'state'","'California'"]]}],id:'groot'};
+  const WX={id:'wroot',d:[["'coord'",{d:[["'lon'",'-122.4199'],["'lat'",'37.779']]}],["'weather'",{l:[{d:[["'id'",'803'],['…','…']]}]}],['…','…'],["'main'",{id:'wmain',d:[["'temp'",'285.44','wtemp'],['…','…']]}],['…','…'],["'timezone'",'-25200'],["'id'",'5391959'],["'name'","'San Francisco'"],["'cod'",'200']]};
+  const RAW="'[{\"name\":\"San Francisco\",\"local_names\":{…},\"lat\":37.7790262,\"lon\":-122.419906,\"country\":\"US\",\"state\":\"California\"}]'";
+  const S=[
+    {fx:[0,1],tree:'raw',ex:[['>>> response.text',0]],cap:'第一次請求：用城市名查座標。伺服器回傳的 <code>response.text</code> 只是一個<b>字串</b>（str），長得像資料，但還不能用 <code>[\'lat\']</code> 取值。'},
+    {fx:[0,1],tree:'geo',ex:[['response_data = ',0],['json.loads(response.text)',1]],cap:'<code>json.loads()</code> 把 JSON 字串轉成 Python 的資料結構：外層是<b>串列</b>，裡面是<b>字典</b>。'},
+    {fx:[2],tree:'geo',hit:['g0'],ex:[['response_data',0],['[0]',1]],cap:'<code>[0]</code>：取串列的第一個項目，也就是第一個符合的城市（一個字典）。如果找不到城市，這個串列會是空的。'},
+    {fx:[2],tree:'geo',hit:['glat'],ex:[['response_data',0],['[0]',0],["['lat']",1],[' → 37.7790262',2]],cap:"<code>['lat']</code>：再用鍵取出字典裡的緯度，是浮點數。"},
+    {fx:[2],tree:'geo',hit:['glon'],ex:[['response_data',0],['[0]',0],["['lon']",1],[' → -122.419906',2]],cap:"同樣的路徑換成 <code>['lon']</code>，就拿到經度。"},
+    {fx:[2,3],tree:'wx',ex:[['response_data = json.loads(response.text)',0]],cap:'第二次請求：把 <code>lat</code>、<code>lon</code> 放進天氣端點的 f 字串。回傳的 JSON 轉換後，這次外層是<b>字典</b>。'},
+    {fx:[3],tree:'wx',hit:['wmain'],ex:[['response_data',0],["['main']",1]],cap:"<code>['main']</code>：溫度、體感溫度、溼度都放在 <code>'main'</code> 這個字典裡。"},
+    {fx:[4],tree:'wx',hit:['wtemp'],ex:[['response_data',0],["['main']",0],["['temp']",1],[' → 285.44',2]],cap:"<code>['temp']</code>：目前溫度 285.44。單位是<b>克氏溫標</b>（K），不是攝氏。"},
+    {fx:[5],tree:'wx',hit:['wtemp'],ex:[['round(285.44 - 273.15, 1)',1],[' → 12.3 °C',2],['<br>',3],['round(285.44 * (9 / 5) - 459.67, 1)',0],[' → 54.1 °F',2]],cap:'換算成攝氏要減 273.15，換算成華氏是乘以 9/5 再減 459.67。舊金山這時候是 12.3 °C（54.1 °F）。'}];
+  const trees={raw:(()=>{const d=el('div','strbox'); d.innerHTML='<b>str（還只是字串）</b>'+esc(RAW); return d;})(), geo:jtree(GEO), wx:jtree(WX)};
+  let cur=null;
+  function render(i){
+    const s=S[i];
+    fx.forEach((f,k)=>{f.classList.toggle('on',s.fx.includes(k)); f.classList.toggle('past',k<Math.min(...s.fx));});
+    if(cur!==s.tree){ jt.innerHTML=''; jt.append(trees[s.tree]); cur=s.tree; }
+    jt.querySelectorAll('[data-id]').forEach(e=>e.classList.remove('hit'));
+    (s.hit||[]).forEach(id=>{const e=jt.querySelector('[data-id="'+id+'"]'); if(e) restart(e,'hit');});
+    ex.innerHTML=s.ex.map(([t,c])=>c==3?'<br>':c==2?'<span class="val">'+esc(t)+'</span>':'<span class="sg'+(c?' on':'')+'">'+esc(t)+'</span>').join('');
+    cap.innerHTML=s.cap;
+  }
+  Player(box,S.length,render,{speed:2600});
+})();
+
+/* ---------- ⑥ raise_for_status ---------- */
+(function(){
+  const box=document.getElementById('a-err'), nd={}, cb=box.querySelector('.codebox'), term=box.querySelector('.term'), sc=box.querySelector('.rf .sc'), cap=box.querySelector('.cap');
+  box.querySelectorAll('.nd').forEach(e=>nd[e.dataset.n]=e);
+  const MSG='404 Client Error: Not Found for url: https://inventwithpython.com/page_that_does_not_exist';
+  const A=">>> response = requests.get('https://automatetheboringstuff.com/files/rj.txt')\n>>> response.raise_for_status()";
+  const B=">>> response = requests.get('https://inventwithpython.com/page_that_does_not_exist')\n>>> response.raise_for_status()";
+  const C="import requests\nresponse = requests.get('https://inventwithpython.com/page_that_does_not_exist')\ntry:\n    response.raise_for_status()\nexcept Exception as exc:\n    print(f'There was a problem: {exc}')";
+  const S=[
+    {code:A,on:['get'],sc:'?',cap:'情況一：下載一個存在的檔案（《羅密歐與茱麗葉》）。'},
+    {code:A,on:['sc'],sc:'200',cap:'伺服器回應狀態碼 <b>200</b>，代表成功。'},
+    {code:A,on:['rfs','ok'],sc:'200',out:'',cap:'<code>raise_for_status()</code> 看到 200，<b>什麼事都不做</b>，也不會印出任何東西，程式繼續往下執行。'},
+    {code:B,on:['get'],sc:'?',cap:'情況二：下載一個<b>不存在</b>的網頁。'},
+    {code:B,on:['sc'],sc:'404',cap:'伺服器回應 <b>404</b>（Not Found，找不到）。注意：<code>requests.get()</code> 本身<b>不會</b>報錯，它只是把 404 存進 <code>status_code</code>。'},
+    {code:B,on:['rfs','exc'],sc:'404',cap:'這時呼叫 <code>raise_for_status()</code>，它看到錯誤狀態碼，就拋出 <code>HTTPError</code> 例外。'},
+    {code:B,on:['exc','crash'],sc:'404',out:'Traceback (most recent call last):\n  --snip--\nrequests.exceptions.HTTPError: '+MSG,err:1,cap:'沒有人接住這個例外，程式就在這裡<b>停止</b>。這通常正是你要的：下載失敗時，不該拿著錯誤的內容繼續做下去。'},
+    {code:C,on:['exc','caught'],sc:'404',out:'There was a problem: '+MSG,cap:'如果下載失敗不要緊，就用 <code>try</code>／<code>except</code> 包住 <code>raise_for_status()</code>：例外被接住，印出訊息後程式<b>繼續執行</b>。'}];
+  function render(i){
+    const s=S[i];
+    Object.entries(nd).forEach(([k,e])=>{e.classList.remove('on'); if(s.on.includes(k)) restart(e,'on');});
+    cb.textContent=s.code; sc.textContent=s.sc;
+    term.textContent=s.out==null?' ':(s.out||'（沒有輸出）'); term.classList.toggle('err',!!s.err);
+    cap.innerHTML=s.cap;
+  }
+  Player(box,S.length,render,{speed:2600});
+})();
+
+/* ---------- ⑦ Locator ---------- */
+(function(){
+  const box=document.getElementById('a-loc'), ps=[...box.querySelectorAll('.hl')], term=box.querySelector('.term'), cap=box.querySelector('.cap');
+  const T0="This <p> tag puts content into a single paragraph.";
+  const ALL=[T0,'This text is a link to books by Al Sweigart.','','Learn to program in Python!','Username: ','Password: ','Agree to disagree: '];
+  const py=s=>"'"+s+"'";
+  const L=[
+    [">>> elems = page.locator('p')",0],
+    ['>>> elems.count()',1],['7',1,1],
+    ['>>> elems.nth(0).inner_text()',2],[py(T0),3,1],
+    ['>>> elems.nth(0).inner_html()',4],[py('This &lt;p&gt; tag puts <b>content</b> into a <i>single</i> paragraph.'),4,1],
+    ['>>> elems.nth(3).inner_text()',5],[py(ALL[3]),5,1],
+    ['>>> elems.first.inner_text()',6],[py(T0),6,1],
+    ['>>> elems.last.inner_text()',6],[py(ALL[6]),6,1],
+    ['>>> [e.inner_text() for e in elems.all()]',7],['['+ALL.map(py).join(', ')+']',7,1]];
+  const S=[
+    {ctx:[0,1,2,3,4,5,6],cap:"<code>page.locator('p')</code> 傳回一個 <code>Locator</code> 物件，代表網頁上<b>所有</b> <code>&lt;p&gt;</code> 元素（藍框）。它描述的是「怎麼找」，可以同時符合好幾個元素。"},
+    {ctx:[0,1,2,3,4,5,6],num:1,cap:'<code>count()</code> 傳回符合的數量：7 個。每個元素都有從 0 開始的索引（右上角的數字）。'},
+    {hit:[0],num:1,cap:'<code>nth(0)</code> 取出索引 0（第一個）元素的 <code>Locator</code>。'},
+    {hit:[0],num:1,cap:'<code>inner_text()</code> 傳回元素中<b>看得到的文字</b>，粗體、斜體這些標籤都不見了。'},
+    {hit:[0],num:1,cap:'<code>inner_html()</code> 傳回元素<b>裡面的 HTML 原始碼</b>，所以 <code>&lt;b&gt;</code>、<code>&lt;i&gt;</code> 都還在。'},
+    {hit:[3],num:1,cap:'<code>nth(3)</code> 是<b>第四個</b>元素，因為索引從 0 開始算。'},
+    {hit:[0,6],num:1,fl:1,cap:'<code>first</code> 等於 <code>nth(0)</code>，<code>last</code> 是最後一個，這裡等於 <code>nth(6)</code>。核取方塊和按鈕不是文字，所以最後一個元素的文字只有 <code>\'Agree to disagree: \'</code>。'},
+    {hit:[0,1,2,3,4,5,6],num:1,cap:'<code>all()</code> 傳回串列，每個符合的元素各一個 <code>Locator</code>，可以用迴圈逐一處理。放貓咪圖片的那個 <code>&lt;p&gt;</code> 沒有文字，所以得到空字串 <code>\'\'</code>。'}];
+  function render(i){
+    const s=S[i];
+    ps.forEach((p,k)=>{p.classList.remove('hit'); p.classList.toggle('ctx',!!(s.ctx&&s.ctx.includes(k))); p.classList.toggle('num',!!s.num); const f=p.querySelector('.ix2'); if(f) f.remove();});
+    (s.hit||[]).forEach((k,j)=>{ps[k].style.animationDelay=(j*0.1)+'s'; restart(ps[k],'hit');});
+    if(s.fl){ const a=el('span','ix2','first'); ps[0].append(a); const b=el('span','ix2','last'); ps[6].append(b); }
+    term.innerHTML=L.filter(l=>l[1]<=i).map(l=>{const t=esc(l[0]); return l[2]?(l[1]==i?'<span class="new">'+t+'</span>':t):t;}).join('\n');
+    term.scrollTop=term.scrollHeight; cap.innerHTML=s.cap;
+  }
+  Player(box,S.length,render,{speed:2600});
 })();
 </script>
 </body>

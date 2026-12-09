@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>第 13 章 網頁擷取｜動畫圖解（試作）</title>
+<style>
+:root{--paper:#f7f5f0;--card:#fff;--ink:#22252a;--muted:#6b7078;--rule:#ddd8cf;--accent:#2f6fb3;--ok:#2e7d4f;--ok-bg:#e6f3ea;--bad:#b3412f;--bad-bg:#fbe9e5;--code-bg:#f1eee8;--hit:#ffe58a;--hit-ink:#5a4300;--term:#1e2227;--term-ink:#d7dde4;
+  --f-body:system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;--f-code:ui-monospace,"Cascadia Mono",Consolas,"Noto Sans Mono",monospace}
+@media (prefers-color-scheme:dark){:root{--paper:#16181b;--card:#1f2226;--ink:#e6e8eb;--muted:#9aa0a8;--rule:#353a40;--accent:#6aa6e8;--ok:#6cc58f;--ok-bg:#1d3326;--bad:#ee8a76;--bad-bg:#3a221d;--code-bg:#272b30;--hit:#6b5a17;--hit-ink:#ffeaa0;--term:#0f1113}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 var(--f-body)}
+main{max-width:980px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:1.35rem;margin:.4rem 0 .2rem}
+.lead{color:var(--muted);font-size:.92rem;margin:0 0 1.2rem}
+code,.mono{font-family:var(--f-code);font-size:.9em}
+p code,.cap code,.note code{background:var(--code-bg);padding:.05em .3em;border-radius:4px}
+.anim{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:14px;margin:0 0 28px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.anim>h2{font-size:1.1rem;margin:0 0 .15rem}
+.anim>.sub{color:var(--muted);font-size:.86rem;margin:0 0 .8rem}
+.cap{background:var(--ok-bg);border-radius:10px;padding:.6rem .8rem;margin:.7rem 0 .6rem;min-height:3.4em;font-size:.95rem}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ctl button{font:inherit;font-size:.92rem;min-height:40px;padding:0 .8rem;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+.ctl button:hover{border-color:var(--accent)}
+.ctl button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.ctl button:disabled{opacity:.4;cursor:default}
+.ctl .cnt{margin-left:auto;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.ctl select{font:inherit;font-size:.85rem;min-height:40px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink);padding:0 .4rem}
+.note{font-size:.8rem;color:var(--muted);margin:.7rem 0 0;border-top:1px dashed var(--rule);padding-top:.5rem}
+.panel{background:var(--code-bg);border-radius:10px;padding:.5rem .7rem}
+.lbl{font-size:.75rem;color:var(--muted);font-weight:600;letter-spacing:.03em;margin-bottom:.2rem}
+.term{background:var(--term);color:var(--term-ink);border-radius:10px;padding:.5rem .7rem;font:13px/1.55 var(--f-code);white-space:pre-wrap;word-break:break-all}
+.term .new{color:#ffd76a}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes flash{0%{background:var(--hit)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ① 選擇器 */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.6rem}
+.chips button{font:13px var(--f-code);padding:.35rem .6rem;min-height:34px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.selgrid{display:grid;gap:10px}
+@media (min-width:760px){.selgrid{grid-template-columns:1.25fr 1fr}}
+.query{font:15px var(--f-code);margin-bottom:.4rem}
+.query b{color:var(--accent)}
+.tree{font:13px/1.65 var(--f-code);background:var(--code-bg);border-radius:10px;padding:.5rem .4rem;overflow-x:auto}
+.el{border-radius:6px;transition:background .35s,box-shadow .35s;margin:1px 0}
+.el.hit{background:var(--hit);color:var(--hit-ink);box-shadow:0 0 0 2px var(--hit);animation:pop .45s}
+.el.ctx{box-shadow:inset 0 0 0 2px var(--accent);outline:2px dashed var(--accent);outline-offset:1px}
+.el.ctx.hit{outline:none}
+.row{padding:0 .3rem;white-space:pre-wrap;word-break:break-word}
+.tg{color:var(--accent)}.el.hit .tg{color:inherit;font-weight:700}
+.at{color:var(--muted)}.el.hit .at{color:inherit}
+.tx{color:var(--muted)}
+.res .term{min-height:6em}
+.legend{display:flex;gap:12px;font-size:.78rem;color:var(--muted);margin-top:.4rem;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+
+/* ② XKCD */
+.strip{display:flex;gap:4px;overflow-x:auto;padding:4px 2px 8px;scroll-behavior:smooth;align-items:stretch}
+.card{flex:none;width:112px;border:1px solid var(--rule);border-radius:10px;padding:.35rem .45rem;background:var(--card);font-size:.75rem;line-height:1.35;transition:border-color .3s,box-shadow .3s,opacity .3s;position:relative}
+.card .no{font:600 .82rem var(--f-code)}
+.card .tt{color:var(--muted);min-height:2.7em}
+.card .stt{margin-top:.2rem;font-weight:600;min-height:1.4em}
+.card.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.card.done .stt{color:var(--ok)}.card.skip .stt{color:var(--bad)}
+.card.later{opacity:.45}
+.arr{flex:none;align-self:center;font-size:.7rem;color:var(--muted);writing-mode:horizontal-tb}
+.arr.go{color:var(--accent);font-weight:700;animation:pop .5s}
+.xkgrid{display:grid;gap:10px;margin-top:.4rem}
+@media (min-width:760px){.xkgrid{grid-template-columns:1.35fr 1fr}}
+.code{font:12.5px/1.6 var(--f-code);background:var(--code-bg);border-radius:10px;padding:.4rem 0;max-height:300px;overflow:auto;scroll-behavior:smooth}
+.code div{padding:0 .6rem 0 0;white-space:pre;display:flex}
+.code div span.n{flex:none;width:2.4em;text-align:right;padding-right:.7em;color:var(--muted);user-select:none}
+.code div.on{background:var(--hit);color:var(--hit-ink)}
+.code div.on span.n{color:var(--hit-ink);font-weight:700}
+.vars{font:13px/1.6 var(--f-code);display:grid;grid-template-columns:auto 1fr;gap:0 .7em;word-break:break-all}
+.vars .k{color:var(--muted)}
+.vars .v.chg{animation:flash 1.2s}
+.files{font:13px/1.6 var(--f-code);min-height:2em}
+.files div.new{animation:flash 1.4s}
+.side{display:grid;gap:8px;align-content:start}
+
+/* ③ 下載 */
+.steps4{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.6rem;font-size:.8rem}
+.steps4 span{border:1px solid var(--rule);border-radius:999px;padding:.2rem .6rem;color:var(--muted);transition:all .3s}
+.steps4 span.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.steps4 span.past{color:var(--ok);border-color:var(--ok)}
+.net{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:'a l b';align-items:center;gap:8px;margin:.3rem 0 .6rem}.net .box:first-child{grid-area:a}.net .box:last-child{grid-area:b}.net .lane{grid-area:l}
+@media (max-width:620px){.net{grid-template-columns:1fr 1fr;grid-template-areas:'a b' 'l l'}.net .box:last-child{justify-self:end}}
+.box{border:1px solid var(--rule);border-radius:10px;padding:.4rem .6rem;text-align:center;font-size:.8rem;line-height:1.35;background:var(--card)}
+.box b{display:block;font-size:.9rem}
+.lane{position:relative;height:46px;border-bottom:2px dashed var(--rule)}
+.pkt{position:absolute;top:4px;left:0;transform:translateX(0);padding:.2rem .5rem;border-radius:8px;font:12px/1.4 var(--f-code);white-space:nowrap;background:var(--accent);color:#fff;transition:left .9s ease-in-out,transform .9s ease-in-out,opacity .3s}
+.pkt.r{left:100%;transform:translateX(-100%)}
+.pkt.ok{background:var(--ok)}
+.pkt.hide{opacity:0}
+.dlgrid{display:grid;gap:10px}
+@media (min-width:760px){.dlgrid{grid-template-columns:1fr 1fr}}
+.resp{transition:opacity .4s}.resp.hide{opacity:.25}
+.bar{position:relative;height:30px;border-radius:8px;background:var(--rule);overflow:hidden;display:flex}
+.seg{height:100%;display:flex;align-items:center;justify-content:center;font:11.5px var(--f-code);color:transparent;transition:background .4s,color .4s,box-shadow .4s}
+.bar.cut .seg{color:var(--ink)}
+.bar.cut .seg.a{background:#9cc3ec;box-shadow:inset -2px 0 var(--card)}
+.bar.cut .seg.b{background:#b7dcc4}
+@media (prefers-color-scheme:dark){.bar.cut .seg.a{background:#2c4f74}.bar.cut .seg.b{background:#2d5a3f}}
+.seg.go{animation:pop .5s;box-shadow:inset 0 0 0 3px var(--accent)!important}
+.seg.used{opacity:.35}
+.file{display:flex;gap:10px;align-items:center;transition:opacity .4s}
+.file.hide{opacity:.2}
+.file .ic{font-size:30px;line-height:1}
+.fill{height:10px;border-radius:5px;background:var(--rule);overflow:hidden;margin-top:4px}
+.fill i{display:block;height:100%;width:0;background:var(--ok);transition:width .8s ease-out}
+.ok-chip{display:inline-block;padding:0 .45rem;border-radius:6px;background:var(--ok-bg);color:var(--ok);font-weight:700}
+.repl div{white-space:pre-wrap;word-break:break-all}
+.repl div.on{background:rgba(255,215,106,.18);box-shadow:inset 3px 0 #ffd76a}
+.repl div.out{color:#9fe0b0}
+.repl div.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>第 13 章 網頁擷取｜動畫圖解（試作）</h1>
+<p class="lead">每個動畫都可以按「下一步」一格一格看，也可以按「自動播放」。動畫裡的比對結果、網址和檔名，都是實際用 Beautiful Soup 和 requests 跑過得到的。</p>
+
+<!-- ① 選擇器 -->
+<section class="anim" id="a-sel">
+  <h2>動畫 1　<code>select()</code> 會選中哪些元素？</h2>
+  <p class="sub">對應「尋找元素」一節與表 13-2，用的網頁是 example3.html</p>
+  <div class="chips"></div>
+  <div class="selgrid">
+    <div>
+      <div class="query">example_soup.select(<b></b>)</div>
+      <div class="tree"></div>
+      <div class="legend"><span><i style="background:var(--hit)"></i>被選中</span><span><i style="outline:2px dashed var(--accent);outline-offset:-2px"></i>外層（「在誰裡面」）</span></div>
+    </div>
+    <div class="res">
+      <div class="lbl">互動式 shell</div>
+      <div class="term"></div>
+    </div>
+  </div>
+  <div class="cap"></div>
+  <div class="ctl"></div>
+  <p class="note">表 13-2 用的是 <code>div</code>、<code>span</code>、<code>.notice</code> 這類通用例子，但 example3.html 裡沒有 <code>&lt;div&gt;</code>，所以這裡改用網頁中真的有的標籤示範同一種模式。每張圖下面都會註明對應表格中的哪一列。</p>
+</section>
+
+<!-- ② XKCD -->
+<section class="anim" id="a-xk">
+  <h2>動畫 2　XKCD 下載程式：沿著 Prev 一路往回走</h2>
+  <p class="sub">對應專案 8，下面是步驟 1～4 組合起來的完整程式</p>
+  <div class="strip"></div>
+  <div class="xkgrid">
+    <div class="code"></div>
+    <div class="side">
+      <div class="panel"><div class="lbl">變數</div><div class="vars"></div></div>
+      <div class="panel"><div class="lbl">硬碟上的 xkcd/ 資料夾</div><div class="files"></div></div>
+      <div><div class="lbl">程式輸出</div><div class="term" style="max-height:170px;overflow:auto"></div></div>
+    </div>
+  </div>
+  <div class="cap"></div>
+  <div class="ctl"></div>
+  <p class="note">程式從首頁 <code>https://xkcd.com</code> 出發。書寫成時首頁是第 1359 篇，所以前 6 行輸出和書上的一模一樣。第 10 輪的第 1350 篇〈Lorenz〉是互動漫畫，頁面上沒有 <code>#comic img</code>，所以會印出 <code>Could not find comic image.</code>，但仍會照樣找 Prev、把次數加 1（這部分是實際對這 10 頁執行過的結果）。程式的縮排依照書中譯註修正過。</p>
+</section>
+
+<!-- ③ 下載存檔 -->
+<section class="anim" id="a-dl">
+  <h2>動畫 3　下載並存檔：<code>requests.get()</code> → <code>iter_content()</code> → <code>write()</code></h2>
+  <p class="sub">對應「把下載的檔案存到硬碟」一節與書中的複習方框</p>
+  <div class="steps4"><span>① requests.get() 下載</span><span>② open(…, 'wb')</span><span>③ iter_content() 分塊</span><span>④ write() 寫入</span></div>
+  <div class="net">
+    <div class="box"><b>你的程式</b>Python</div>
+    <div class="lane"><div class="pkt hide"></div></div>
+    <div class="box"><b>網頁伺服器</b>automatetheboringstuff.com</div>
+  </div>
+  <div class="dlgrid">
+    <div style="display:grid;gap:10px;align-content:start">
+      <div class="panel resp hide"><div class="lbl">Response 物件（存在 response 變數）</div>
+        <div class="mono" style="font-size:13px">status_code　<span class="sc">200</span> <span class="ok-chip">OK</span><br>len(response.text)　178978</div>
+        <div class="bar" style="margin-top:.45rem"><div class="seg a" style="width:55.87%">第 1 塊 100,000</div><div class="seg b" style="width:44.13%">第 2 塊 78,978</div></div>
+      </div>
+      <div class="panel file hide"><div class="ic">📄</div><div style="flex:1"><div class="mono" style="font-size:13px">RomeoAndJuliet.txt</div><div class="mono fsz" style="font-size:12px;color:var(--muted)">0 bytes</div><div class="fill"><i></i></div></div></div>
+    </div>
+    <div><div class="lbl">互動式 shell</div><div class="term repl"></div></div>
+  </div>
+  <div class="cap"></div>
+  <div class="ctl"></div>
+  <p class="note">178,978 和 100,000＋78,978 是書上的數字。網站上的 rj.txt 後來改過，現在實際下載只有 174,126 bytes，分成 100,000＋74,126 兩塊，但過程完全一樣。</p>
+</section>
+</main>
+<script>
+const SELS=[{"sel": "p", "pat": "soup.select('div')", "note": "只寫標籤名稱，就找出<b>所有</b>這種標籤。這個網頁的 7 個 <code>&lt;p&gt;</code> 全被選中（表單裡的也算）。", "m": [6, 9, 12, 14, 16, 19, 22], "ctx": [], "str": ["<p>This &lt;p&gt; tag puts <b>content</b> into a <i>single</i> paragraph.</p>", "<p><a href=\"https://inventwithpython.com\">This text is a link</a> to books by <span id=\"author\">Al Sweigart</span>.</p>", "<p><img alt=\"Close up of my cat Zophie.\" src=\"wow_such_zophie_thumb.webp\"/></p>", "<p class=\"slogan\">Learn to program in Python!</p>", "<p><label>Username: <input id=\"login_user\" placeholder=\"admin\"/></label></p>", "<p><label>Password: <input id=\"login_pass\" placeholder=\"swordfish\" type=\"password\"/></label></p>", "<p><label>Agree to disagree: <input type=\"checkbox\"/></label><input type=\"submit\" value=\"Fake Button\"/></p>"]}, {"sel": "#author", "pat": "soup.select('#author')", "note": "<code>#</code> 後面接 <code>id</code> 值。id 在網頁中應該是唯一的，所以通常只有 1 個結果。", "m": [11], "ctx": [], "str": ["<span id=\"author\">Al Sweigart</span>"]}, {"sel": ".slogan", "pat": "soup.select('.notice')", "note": "<code>.</code> 後面接 CSS <code>class</code> 名稱，找出所有掛著這個 class 的元素。", "m": [14], "ctx": [], "str": ["<p class=\"slogan\">Learn to program in Python!</p>"]}, {"sel": "p input", "pat": "soup.select('div span')", "note": "中間<b>空一格</b>＝「在裡面就好，隔幾層都算」。虛線框是外層的 <code>&lt;p&gt;</code>；前三個 <code>&lt;input&gt;</code> 隔著 <code>&lt;label&gt;</code> 也算數，共 4 個。", "m": [18, 21, 24, 25], "ctx": [16, 19, 22], "str": ["<input id=\"login_user\" placeholder=\"admin\"/>", "<input id=\"login_pass\" placeholder=\"swordfish\" type=\"password\"/>", "<input type=\"checkbox\"/>", "<input type=\"submit\" value=\"Fake Button\"/>"]}, {"sel": "p > input", "pat": "soup.select('div > span')", "note": "<code>&gt;</code>＝「直接的子元素，中間不能隔別的元素」。前三個 <code>&lt;input&gt;</code> 的直屬上層是 <code>&lt;label&gt;</code>，所以只剩 Fake Button 這 1 個。", "m": [25], "ctx": [22], "str": ["<input type=\"submit\" value=\"Fake Button\"/>"]}, {"sel": "label > input", "pat": "soup.select('div > span')", "note": "把外層換成 <code>&lt;label&gt;</code>，剛好反過來：被 label 直接包住的 3 個 <code>&lt;input&gt;</code> 被選中，Fake Button 不在 label 裡。", "m": [18, 21, 24], "ctx": [17, 20, 23], "str": ["<input id=\"login_user\" placeholder=\"admin\"/>", "<input id=\"login_pass\" placeholder=\"swordfish\" type=\"password\"/>", "<input type=\"checkbox\"/>"]}, {"sel": "input[placeholder]", "pat": "soup.select('input[name]')", "note": "<code>[屬性名]</code>＝「有這個屬性就好，值不限」。有 <code>placeholder</code> 的是帳號、密碼這 2 格。", "m": [18, 21], "ctx": [], "str": ["<input id=\"login_user\" placeholder=\"admin\"/>", "<input id=\"login_pass\" placeholder=\"swordfish\" type=\"password\"/>"]}, {"sel": "input[type=\"password\"]", "pat": "soup.select('input[type=\"button\"]')", "note": "<code>[屬性名=\"值\"]</code>＝屬性的值也要相符，只剩密碼欄 1 個。", "m": [21], "ctx": [], "str": ["<input id=\"login_pass\" placeholder=\"swordfish\" type=\"password\"/>"]}, {"sel": "p #author", "pat": "soup.select('p #author')", "note": "模式可以組合：在 <code>&lt;p&gt;</code> 裡面、而且 <code>id</code> 是 author 的元素。書中正文提到的就是這個例子。", "m": [11], "ctx": [9], "str": ["<span id=\"author\">Al Sweigart</span>"]}], TREE={"i": 0, "tag": "html", "a": "", "kids": [{"i": 1, "tag": "head", "a": "", "fold": true}, {"i": 4, "tag": "body", "a": "", "kids": [{"i": 5, "tag": "h1", "a": "", "text": "Example Website"}, {"i": 6, "tag": "p", "a": "", "kids": [{"text": "This <p> tag puts "}, {"i": 7, "tag": "b", "a": "", "text": "content"}, {"text": " into a "}, {"i": 8, "tag": "i", "a": "", "text": "single"}, {"text": " paragraph."}]}, {"i": 9, "tag": "p", "a": "", "kids": [{"i": 10, "tag": "a", "a": " href=\"https://inventwithpython.com\"", "text": "This text is a link"}, {"text": " to books by "}, {"i": 11, "tag": "span", "a": " id=\"author\"", "text": "Al Sweigart"}, {"text": "."}]}, {"i": 12, "tag": "p", "a": "", "kids": [{"i": 13, "tag": "img", "a": " src=\"wow_such_zophie_thumb.webp\" alt=\"Close up of my cat Zophie.\"", "void": true}]}, {"i": 14, "tag": "p", "a": " class=\"slogan\"", "text": "Learn to program in Python!"}, {"i": 15, "tag": "form", "a": "", "kids": [{"i": 16, "tag": "p", "a": "", "kids": [{"i": 17, "tag": "label", "a": "", "kids": [{"text": "Username: "}, {"i": 18, "tag": "input", "a": " id=\"login_user\" placeholder=\"admin\"", "void": true}]}]}, {"i": 19, "tag": "p", "a": "", "kids": [{"i": 20, "tag": "label", "a": "", "kids": [{"text": "Password: "}, {"i": 21, "tag": "input", "a": " id=\"login_pass\" type=\"password\" placeholder=\"swordfish\"", "void": true}]}]}, {"i": 22, "tag": "p", "a": "", "kids": [{"i": 23, "tag": "label", "a": "", "kids": [{"text": "Agree to disagree: "}, {"i": 24, "tag": "input", "a": " type=\"checkbox\"", "void": true}]}, {"i": 25, "tag": "input", "a": " type=\"submit\" value=\"Fake Button\"", "void": true}]}]}]}]}, XK={"code": "# downloadXkcdComics.py - Downloads XKCD comics\n\nimport requests, os, bs4, time\n\nurl = 'https://xkcd.com'  # Starting URL\nos.makedirs('xkcd', exist_ok=True)  # Store comics in ./xkcd\nnum_downloads = 0\nMAX_DOWNLOADS = 10\nwhile not url.endswith('#') and num_downloads < MAX_DOWNLOADS:\n    # Download the page.\n    print(f'Downloading page {url}...')\n    res = requests.get(url)\n    res.raise_for_status()\n\n    soup = bs4.BeautifulSoup(res.text, 'html.parser')\n\n    # Find the URL of the comic image.\n    comic_elem = soup.select('#comic img')\n    if comic_elem == []:\n        print('Could not find comic image.')\n    else:\n        comic_URL = 'https:' + comic_elem[0].get('src')\n        # Download the image.\n        print(f'Downloading image {comic_URL}...')\n        res = requests.get(comic_URL)\n        res.raise_for_status()\n\n        # Save the image to ./xkcd.\n        image_file = open(os.path.join('xkcd', os.path.basename(comic_URL)), 'wb')\n        for chunk in res.iter_content(100000):\n            image_file.write(chunk)\n        image_file.close()\n\n    # Get the Prev button's URL.\n    prev_link = soup.select('a[rel=\"prev\"]')[0]\n    url = 'https://xkcd.com' + prev_link.get('href')\n    num_downloads += 1\n    time.sleep(1)  # Pause so we don't hammer the web server.\n\nprint('Done.')", "L": {"while": [9], "page": [11, 12, 13, 15], "find": [18, 19, 21, 22], "nofind": [18, 19, 20], "img": [24, 25, 26], "save": [29, 30, 31, 32], "prev": [35, 36], "inc": [37, 38], "done": [40]}, "loop": [{"url": "https://xkcd.com", "src": "//imgs.xkcd.com/comics/phone_alarm.png", "prev": "/1358/", "n": 1359, "title": "Phone Alarm"}, {"url": "https://xkcd.com/1358/", "src": "//imgs.xkcd.com/comics/nro.png", "prev": "/1357/", "n": 1358, "title": "NRO"}, {"url": "https://xkcd.com/1357/", "src": "//imgs.xkcd.com/comics/free_speech.png", "prev": "/1356/", "n": 1357, "title": "Free Speech"}, {"url": "https://xkcd.com/1356/", "src": "//imgs.xkcd.com/comics/orbital_mechanics.png", "prev": "/1355/", "n": 1356, "title": "Orbital Mechanics"}, {"url": "https://xkcd.com/1355/", "src": "//imgs.xkcd.com/comics/airplane_message.png", "prev": "/1354/", "n": 1355, "title": "Airplane Message"}, {"url": "https://xkcd.com/1354/", "src": "//imgs.xkcd.com/comics/heartbleed_explanation.png", "prev": "/1353/", "n": 1354, "title": "Heartbleed Explanation"}, {"url": "https://xkcd.com/1353/", "src": "//imgs.xkcd.com/comics/heartbleed.png", "prev": "/1352/", "n": 1353, "title": "Heartbleed"}, {"url": "https://xkcd.com/1352/", "src": "//imgs.xkcd.com/comics/cosmologist_on_a_tire_swing.png", "prev": "/1351/", "n": 1352, "title": "Cosmologist on a Tire Swing"}, {"url": "https://xkcd.com/1351/", "src": "//imgs.xkcd.com/comics/metamaterials.png", "prev": "/1350/", "n": 1351, "title": "Metamaterials"}, {"url": "https://xkcd.com/1350/", "src": null, "prev": "/1349/", "n": 1350, "title": "Lorenz"}]};
+const el=(t,c,x)=>{const e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e;};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fmt=n=>n.toLocaleString('en-US');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function restart(e,cls){e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls);}
+
+/* 共用播放器：render(i) 必須能從任何一步直接畫出來 */
+function Player(box,n,render,opt={}){
+  const c=box.querySelector('.ctl'); let i=0,timer=null;
+  const B=(t,f,cls)=>{const b=el('button',cls,t); b.type='button'; b.onclick=f; c.append(b); return b;};
+  const reset=B('⟲ 重來',()=>{stop();go(0);});
+  const prev=B('◀ 上一步',()=>{stop();go(i-1);});
+  const next=B('下一步 ▶',()=>{stop();go(i+1);},'pri');
+  const play=B('⏵ 自動播放',()=>timer?stop():start());
+  let jump=null; if(opt.jump) jump=B(opt.jump[0],()=>{stop();go(opt.jump[1](i));});
+  const sp=el('select'); [['慢',2600],['中',1600],['快',800]].forEach(([t,v])=>{const o=el('option',null,t); o.value=v; sp.append(o);}); sp.value=opt.speed||1600; sp.title='播放速度'; c.append(sp);
+  const cnt=el('span','cnt'); c.append(cnt);
+  function go(k){ i=Math.max(0,Math.min(n-1,k)); render(i); prev.disabled=i==0; next.disabled=i==n-1; if(jump) jump.disabled=opt.jump[1](i)==i; cnt.textContent=(i+1)+' / '+n; if(i==n-1) stop(); }
+  function tick(){ if(i>=n-1){stop();return;} go(i+1); timer=setTimeout(tick,+sp.value); }
+  function start(){ if(i>=n-1) go(0); play.textContent='⏸ 暫停'; timer=setTimeout(tick,reduce?+sp.value:300); }
+  function stop(){ clearTimeout(timer); timer=null; play.textContent='⏵ 自動播放'; }
+  go(0); return {go,get i(){return i;}};
+}
+
+/* ---------- ① 選擇器 ---------- */
+(function(){
+  const box=document.getElementById('a-sel'), tree=box.querySelector('.tree'), chips=box.querySelector('.chips');
+  const q=box.querySelector('.query b'), term=box.querySelector('.term'), cap=box.querySelector('.cap');
+  const els={};
+  function build(nd,d,parent){
+    if('text' in nd && !nd.tag){ const r=el('div','row tx'); r.style.paddingLeft=(d*14+5)+'px'; r.textContent=JSON.stringify(nd.text); parent.append(r); return; }
+    const w=el('div','el'); els[nd.i]=w; parent.append(w);
+    const open='<span class="tg">&lt;'+nd.tag+'</span><span class="at">'+esc(nd.a)+'</span><span class="tg">'+(nd.void?' /&gt;':'&gt;')+'</span>';
+    const close='<span class="tg">&lt;/'+nd.tag+'&gt;</span>';
+    const r=el('div','row'); r.style.paddingLeft=(d*14+5)+'px'; w.append(r);
+    if(nd.fold){ r.innerHTML=open+'<span class="tx">…</span>'+close; return; }
+    if(nd.void){ r.innerHTML=open; return; }
+    if(nd.text!=null){ r.innerHTML=open+esc(nd.text)+close; return; }
+    r.innerHTML=open; (nd.kids||[]).forEach(k=>build(k,d+1,w));
+    const r2=el('div','row'); r2.style.paddingLeft=(d*14+5)+'px'; r2.innerHTML=close; w.append(r2);
+  }
+  build(TREE,0,tree);
+  const cb=SELS.map((s,k)=>{const b=el('button',null,s.sel); b.type='button'; b.onclick=()=>P.go(k); chips.append(b); return b;});
+  function render(i){
+    const s=SELS[i];
+    cb.forEach((b,k)=>b.classList.toggle('on',k==i));
+    Object.values(els).forEach(e=>{e.classList.remove('hit','ctx'); e.style.animationDelay='';});
+    s.ctx.forEach(k=>els[k].classList.add('ctx'));
+    s.m.forEach((k,j)=>{const e=els[k]; e.style.animationDelay=(j*0.12)+'s'; restart(e,'hit');});
+    q.textContent="'"+s.sel+"'";
+    term.innerHTML='&gt;&gt;&gt; elems = example_soup.select('+esc("'"+s.sel+"'")+')\n&gt;&gt;&gt; len(elems)\n<span class="new">'+s.m.length+'</span>\n'+
+      s.str.map((t,j)=>'&gt;&gt;&gt; str(elems['+j+'])\n<span class="new">'+esc("'"+t+"'")+'</span>').join('\n');
+    cap.innerHTML='<b>'+esc(s.sel)+'</b>　→　'+s.m.length+' 個<br>'+s.note+'<br><span style="color:var(--muted);font-size:.85em">對應表 13-2：<code>'+esc(s.pat)+'</code> 這一型</span>';
+  }
+  const P=Player(box,SELS.length,render,{speed:2600});
+})();
+
+/* ---------- ② XKCD ---------- */
+(function(){
+  const box=document.getElementById('a-xk'), strip=box.querySelector('.strip'), codeBox=box.querySelector('.code');
+  const vars=box.querySelector('.vars'), files=box.querySelector('.files'), term=box.querySelector('.term'), cap=box.querySelector('.cap');
+  const lines=XK.code.split('\n').map((t,k)=>{const d=el('div'); d.innerHTML='<span class="n">'+(k+1)+'</span>'+esc(t||' '); codeBox.append(d); return d;});
+  const LP=XK.loop;
+  const cards=LP.map((p,k)=>{
+    if(k) { const a=el('span','arr','Prev→'); strip.append(a); p.arr=a; }
+    const c=el('div','card'); c.innerHTML='<div class="no">'+(k?'xkcd.com/'+p.n:'xkcd.com')+'</div><div class="tt">#'+p.n+' '+esc(p.title)+'</div><div class="stt"></div>'; strip.append(c); return c;});
+  const endA=el('span','arr','Prev→'); strip.append(endA);
+  const endC=el('div','card later'); endC.innerHTML='<div class="no">xkcd.com/1349</div><div class="tt">第 11 頁：不會去</div><div class="stt"></div>'; strip.append(endC);
+  /* 先模擬出每一步的完整狀態 */
+  const S=[]; let st={k:-1,ph:'',url:'https://xkcd.com',num:0,comic:'（還沒有）',files:[],out:[],stt:{},chg:[],arr:-1};
+  const push=(key,cap,patch)=>{ Object.assign(st,patch||{}); S.push(JSON.parse(JSON.stringify(Object.assign({},st,{key,cap})))); st.chg=[]; };
+  LP.forEach((p,k)=>{
+    push('while','<b>第 '+(k+1)+' 輪</b>：檢查 <code>while</code> 條件。<code>url</code> 不是以 <code>#</code> 結尾，而且 <code>num_downloads</code>（'+st.num+'）&lt; 10，所以進入迴圈。',{k,ph:'',arr:-1});
+    st.out.push('Downloading page '+st.url+'...'); st.stt[k]='下載網頁…';
+    push('page','用 <code>requests.get()</code> 下載這一頁的 HTML，<code>raise_for_status()</code> 確認成功，再交給 Beautiful Soup 剖析成 <code>soup</code>。');
+    if(p.src){
+      st.stt[k]='找到 &lt;img&gt;';
+      push('find','<code>soup.select(\'#comic img\')</code>：在 <code>id="comic"</code> 的元素裡找 <code>&lt;img&gt;</code>，找到 1 個。它的 <code>src</code> 是 <code>'+p.src+'</code>，開頭沒有協定，所以前面補上 <code>https:</code>。',{comic:'https:'+p.src,chg:['comic_URL']});
+      st.out.push('Downloading image https:'+p.src+'...'); st.stt[k]='下載圖片…';
+      push('img','再呼叫一次 <code>requests.get()</code>，這次下載的是圖片檔本身。');
+      const f=p.src.split('/').pop(); st.files.push(f); st.stt[k]='已存檔 ✓';
+      push('save','<code>os.path.basename()</code> 取出網址最後的檔名 <code>'+f+'</code>，用 <code>\'wb\'</code> 開檔，<code>iter_content(100000)</code> 一塊一塊寫進 <code>xkcd/</code>。',{chg:['file']});
+    } else {
+      st.out.push('Could not find comic image.'); st.stt[k]='沒有圖 ✗';
+      push('nofind','這一篇〈'+esc(p.title)+'〉是互動漫畫，<code>soup.select(\'#comic img\')</code> 傳回空串列 <code>[]</code>。程式印出提示，<b>跳過</b>下載和存檔，但不會停下來。');
+    }
+    push('prev','<code>soup.select(\'a[rel="prev"]\')[0]</code> 找到 Prev 按鈕，它的 <code>href</code> 是 <code>'+p.prev+'</code>，接在 <code>https://xkcd.com</code> 後面，就是下一輪要去的網址。',{url:'https://xkcd.com'+p.prev,chg:['url'],arr:k});
+    push('inc','<code>num_downloads</code> 加 1 變成 '+(st.num+1)+'，再 <code>time.sleep(1)</code> 等一秒，避免「猛敲」網站。',{num:st.num+1,chg:['num_downloads']});
+  });
+  push('while','再檢查一次 <code>while</code> 條件：<code>num_downloads</code> 已經是 10，<code>10 &lt; 10</code> 不成立，跳出迴圈。第 1349 篇不會被下載。',{k:-1,arr:-1});
+  st.out.push('Done.'); push('done','印出 <code>Done.</code>，程式結束。<code>xkcd/</code> 裡有 9 張漫畫：10 輪中有 1 輪（Lorenz）沒有圖可存。');
+  let prevI=-1;
+  function render(i){
+    const s=S[i], ls=XK.L[s.key]||[];
+    lines.forEach((d,k)=>d.classList.toggle('on',ls.includes(k+1)));
+    if(ls.length){ const d=lines[ls[0]-1]; codeBox.scrollTop=d.offsetTop-codeBox.offsetTop-codeBox.clientHeight/3; }
+    cards.forEach((c,k)=>{ c.classList.toggle('cur',k==s.k); const t=s.stt[k]||''; c.querySelector('.stt').innerHTML=t;
+      c.classList.toggle('done',t.includes('✓')); c.classList.toggle('skip',t.includes('✗')); c.classList.toggle('later',s.stt[k]==null&&k!=s.k);
+      if(LP[k].arr) LP[k].arr.classList.toggle('go',s.arr==k-1); });
+    endA.classList.toggle('go',s.arr==LP.length-1);
+    const cur=s.k>=0?cards[s.k]:(s.arr==LP.length-1||s.key=='done'||i==S.length-2?endC:null);
+    if(cur && i!=prevI) strip.scrollLeft=cur.offsetLeft-strip.offsetLeft-strip.clientWidth/2+cur.offsetWidth/2;
+    const V=[['url',"'"+s.url+"'"],['num_downloads',s.num],['MAX_DOWNLOADS',10],['comic_URL',s.comic.startsWith('https')?"'"+s.comic+"'":s.comic]];
+    vars.innerHTML=V.map(([k,v])=>'<span class="k">'+k+'</span><span class="v'+(s.chg.includes(k)&&i!=prevI?' chg':'')+'">'+esc(String(v))+'</span>').join('');
+    files.innerHTML=s.files.length?s.files.map((f,k)=>'<div'+(k==s.files.length-1&&s.chg.includes('file')?' class="new"':'')+'>📄 '+f+'</div>').join(''):'<span style="color:var(--muted)">（空的）</span>';
+    term.innerHTML=s.out.map((t,k)=>k==s.out.length-1&&S[i-1]&&S[i-1].out.length<s.out.length?'<span class="new">'+esc(t)+'</span>':esc(t)).join('\n')||' ';
+    term.scrollTop=term.scrollHeight;
+    cap.innerHTML=s.cap; prevI=i;
+  }
+  Player(box,S.length,render,{jump:['⏭ 下一輪',i=>{for(let k=i+1;k<S.length;k++) if(S[k].key=='while') return k; return S.length-1;}]});
+})();
+
+/* ---------- ③ 下載存檔 ---------- */
+(function(){
+  const box=document.getElementById('a-dl'), pkt=box.querySelector('.pkt'), resp=box.querySelector('.resp'), bar=box.querySelector('.bar');
+  const segs=[...box.querySelectorAll('.seg')], file=box.querySelector('.file'), fsz=box.querySelector('.fsz'), fill=box.querySelector('.fill i');
+  const badges=[...box.querySelectorAll('.steps4 span')], repl=box.querySelector('.repl'), cap=box.querySelector('.cap');
+  const R=[ // 文字, 第幾步出現, 是否輸出
+    ['>>> import requests',0],
+    [">>> response = requests.get('https://automatetheboringstuff.com/files/rj.txt')",0],
+    ['>>> response.raise_for_status()',2],
+    [">>> with open('RomeoAndJuliet.txt', 'wb') as play_file:",3],
+    ['...     for chunk in response.iter_content(100000):',3],
+    ['...         play_file.write(chunk)',3],
+    ['...',3],
+    ['100000',5,1],
+    ['78978',6,1]];
+  const rl=R.map(([t,,o])=>{const d=el('div',o?'out':null,t); repl.append(d); return d;});
+  const S=[
+    {b:0,pkt:['GET rj.txt',1,0],hl:1,cap:'① 呼叫 <code>requests.get()</code>，把「我要 rj.txt」的請求送到伺服器。'},
+    {b:0,pkt:['200 OK＋內容',0,1],resp:1,hl:1,cap:'伺服器回傳狀態碼 200（OK）和整份劇本。<code>requests.get()</code> 把它包成 <code>Response</code> 物件，內容在 <code>response.text</code>，長度 178,978 個字元。'},
+    {b:0,resp:1,hl:2,cap:'<code>raise_for_status()</code>：狀態碼是 200，什麼事都不會發生，程式繼續。如果是 404 之類的錯誤，這裡就會拋出例外讓程式停下來，所以<b>每次 <code>get()</code> 之後都要呼叫它</b>。'},
+    {b:1,resp:1,file:0,hl:3,cap:'② 用 <code>\'wb\'</code>（寫入二進位）模式開一個新檔案。即使內容是純文字也要用 <code>\'wb\'</code>，才能保留原本的位元組。檔名可以自己取，不必和網站上的 rj.txt 一樣。'},
+    {b:2,resp:1,cut:1,file:0,hl:4,cap:'③ <code>iter_content(100000)</code> 把內容切成每塊最多 100,000 bytes 的「區塊」，每塊都是 <code>bytes</code>。這份檔案切成兩塊：100,000 和 78,978。'},
+    {b:3,resp:1,cut:1,go:0,file:100000,hl:5,cap:'④ 第 1 圈：<code>write()</code> 把第 1 塊寫進檔案，並傳回寫入的位元組數 <code>100000</code>。'},
+    {b:3,resp:1,cut:1,go:1,file:178978,hl:5,cap:'④ 第 2 圈：寫入剩下的 <code>78978</code> 個位元組。檔案已經完整了。'},
+    {b:4,resp:1,cut:1,file:178978,hl:-1,cap:'離開 <code>with</code> 區塊，檔案自動關閉。<b>複習四步驟</b>：① <code>get()</code> 下載 → ② <code>open(…, \'wb\')</code> → ③ 走訪 <code>iter_content()</code> → ④ 每圈 <code>write()</code>。'}];
+  function render(i){
+    const s=S[i];
+    badges.forEach((b,k)=>{b.classList.toggle('on',k==s.b); b.classList.toggle('past',k<s.b);});
+    if(s.pkt){ const [t,toR,ok]=s.pkt; pkt.textContent=t; pkt.classList.toggle('ok',!!ok); pkt.classList.remove('hide');
+      pkt.style.transition='none'; pkt.classList.toggle('r',!toR); void pkt.offsetWidth; pkt.style.transition=''; pkt.classList.toggle('r',!!toR); }
+    else pkt.classList.add('hide');
+    resp.classList.toggle('hide',!s.resp);
+    bar.classList.toggle('cut',!!s.cut);
+    segs.forEach((g,k)=>{ g.classList.remove('go'); g.classList.toggle('used',s.go!=null?k<s.go:(i==S.length-1)); });
+    if(s.go!=null) restart(segs[s.go],'go');
+    file.classList.toggle('hide',s.file==null);
+    const n=s.file||0; fsz.textContent=fmt(n)+' bytes'; fill.style.width=(n/178978*100)+'%';
+    rl.forEach((d,k)=>{ d.classList.toggle('hide',R[k][1]>i); d.classList.toggle('on',k==s.hl||!!(R[k][2]&&R[k][1]==i)); });
+    cap.innerHTML=s.cap;
+  }
+  Player(box,S.length,render);
+})();
+</script>
+</body>
+</html>
